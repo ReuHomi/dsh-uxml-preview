@@ -1,19 +1,16 @@
 # Third-party notices
 
-`uxml-preview` itself is Apache-2.0 (see `LICENSE`). This file covers software
-redistributed **inside build output**, which carries its own obligations.
+The `dsh-uxml-preview` build bundles `uxml-preview` and `yoga-layout`,
+including Yoga's inline WebAssembly, in `lib/client.js`. This notice and
+`LICENSE` accompany the installable bundle.
 
-## Where this applies
+## uxml-preview
 
-| Artifact | Bundles third-party code? | Notice required |
-|---|---|---|
-| npm package (`dist/`) | No — `yoga-layout` is an external dependency the consumer installs | No |
-| Playground site (`dist-site/`) | **Yes** — `yoga-layout`, including its WebAssembly binary, is inlined | **Yes** |
+- Version: 0.8.0
+- Upstream: https://github.com/ReuHomi/uxml-preview
+- License: Apache-2.0 (see `LICENSE`)
 
-The published playground is a single self-contained bundle, so it redistributes
-`yoga-layout`. MIT requires the copyright notice and permission notice to travel
-with such copies, which is what this file is for; the site build also emits a
-banner pointing here.
+The Yoga notice below is retained from the upstream `uxml-preview` notices.
 
 ## yoga-layout
 
@@ -48,15 +45,5 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Build and test tooling
-
-Vite, Vitest, TypeScript, jsdom, pixelmatch and pngjs are development
-dependencies. They are not redistributed in either artifact above, so they carry
-no notice obligation here.
-
-## Test fixtures in the source repository
-
-`tests/fixtures/external/` holds UXML and USS files from six open-source Unity
-projects (MIT, and one Unlicense), used only as test input. They are not in the
-npm package or the site. Each source's licence file sits in its folder, and
-`tests/fixtures/external/README.md` lists the origins.
+The Unity sample in this repository is original. The build tool and test code
+are not part of the installable bundle.

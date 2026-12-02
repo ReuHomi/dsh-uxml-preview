@@ -1,6 +1,12 @@
 /node_modules/
 /lib/
-/*.tgz
+*.tgz
+
+# Local credentials and DSH workspace state
+.npmrc
 .env
 .env.*
+.dsh/
+*.pem
+*.key
 *.log
