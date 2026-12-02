@@ -1,0 +1,91 @@
+// Every DSH 0.2.2 touchpoint lives here: registrations, the file Remote, and
+// resource watches. A DSH upgrade should change this file and address.js only.
+import React from 'react';
+import { MountedPreview } from './client.js';
+import { fileAddress, parseFileAddress, isUxml, basename } from './address.js';
+import en from '../locale/en.json';
+import ko from '../locale/ko.json';
+import zh from '../locale/zh.json';
+
+const id = 'dsh-uxml-preview';
+const ns = 'uxmlPreview';
+const kind = 'uxml-preview';
+const MAX_FILE_BYTES = 512 * 1024;
+const mark = (name) => performance.mark(`uxml-preview:${name}`);
+
+const readFailure = (message) => Object.assign(new Error(message), { sourceRead: true });
+
+/** Reads go through the Session's own Host read authority, like DSH's HTML preview. */
+function sessionIo(ctx, sessionId) {
+  const remote = ctx.remote.workspaceFiles;
+  return {
+    async read(path, baseFile, signal) {
+      // Ask for one byte past the cap so an oversized file is refused without transferring it.
+      const range = { length: MAX_FILE_BYTES + 1 };
+      const result = await remote.readBytes(sessionId, path, baseFile ? { baseFile, range } : { range }, signal);
+      if (!result.ok) throw readFailure(result.error.message);
+      const { data, absolutePath, version, eof } = result.value;
+      if (data.byteLength > MAX_FILE_BYTES || !eof) throw readFailure(`${basename(absolutePath)} is larger than ${MAX_FILE_BYTES / 1024} KiB`);
+      let text;
+      try { text = new TextDecoder('utf-8', { fatal: true }).decode(data); } catch { throw readFailure(`${basename(absolutePath)} is not UTF-8 text`); }
+      return { text, path: absolutePath.replace(/\\/g, '/'), version };
+    },
+    async exists(path, signal) {
+      return (await remote.stat(sessionId, path, signal)).ok;
+    },
+    /**
+     * Call `notify` when the file moves away from `version`. Without a version (a file the
+     * last load could not read), the first frame is the baseline, so only its appearance notifies.
+     * Subscribing holds the Host change feed open (dsh-client-resources resources.ts).
+     */
+    watch(path, version, signal, notify) {
+      const source = ctx.resources.source(fileAddress(sessionId, path));
+      let last = version === undefined ? undefined : `live:${version}`;
+      const observe = () => {
+        const next = source.getSnapshot();
+        if (next.status !== 'live' && next.status !== 'failed') return;
+        const key = next.status === 'live' ? `live:${next.value?.version}` : `failed:${next.failure?.code}`;
+        if (last === undefined) { last = key; return; }
+        if (key !== last) { last = key; notify(); }
+      };
+      const unsubscribe = source.subscribe(observe);
+      signal.addEventListener('abort', unsubscribe, { once: true });
+      observe();
+    },
+  };
+}
+
+function GuideIcon({ size = 18 }) {
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 36 36"><path fill="#537aaa" fillRule="evenodd" d="M8 7h20v22H8zm2 2v18h16V9z"/><path fill="#5a9d8a" d="M12 12h12v3H12zm0 6h5v6h-5zm7 0h5v6h-5z"/></svg>;
+}
+
+mark('factory');
+export const inject = ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight', 'contextMenus', 'remote', 'remote.workspaceFiles', 'resources'];
+export function apply(ctx) {
+  mark('client-apply');
+  ctx.effect(() => ctx.locale.register(ns, { en: en.ui, ko: ko.ui, zh: zh.ui }));
+  const t = ctx.locale.bind(ns);
+  const ios = new Map();
+  const files = { io: (sessionId) => ios.get(sessionId) ?? ios.set(sessionId, sessionIo(ctx, sessionId)).get(sessionId) };
+  const Body = (props) => <MountedPreview {...props} files={files} />;
+  ctx.effect(() => ctx.sidebarRightTabs.register({
+    id, kind,
+    // No `patterns`: a normal click keeps opening the text editor; this tab opens only by kind.
+    canOpen: (address) => { const file = parseFileAddress(address); return !file || isUxml(file.path); },
+    title: (address) => { const file = parseFileAddress(address); return file ? basename(file.path) : t('preview.title'); },
+    guide: [{ id: 'sample', order: 90, title: () => t('preview.title'), description: () => t('preview.guide'), icon: GuideIcon }],
+  }));
+  ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({ name: 'sidebar.right.pane.tab', key: id, locale: ns }, Body)));
+  ctx.effect(() => ctx.contextMenus.register({
+    id: `${id}/open`,
+    target: 'file',
+    order: 50,
+    resolve: (target) => isUxml(target.path) ? [{
+      id: 'open',
+      label: t('menu.open'),
+      failureLabel: t('menu.openFailed'),
+      // async: a throw from openResource becomes the menu's visible failure toast
+      run: async () => { ctx.sidebarRight.openResource(fileAddress(target.sessionId, target.path), { kind, destination: 'sidebar' }); },
+    }] : [],
+  }));
+}

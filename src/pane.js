@@ -126,9 +126,11 @@ export function PreviewPane({
         {drawer === 'warnings' && (warnings.length ? (
           <ul>
             {warnings.map((warning) => {
-              const where = warning.file && `${warning.file}${warning.line ? `:${warning.line}` : ''}`;
+              // UI Builder references carry ?fileID=…&guid=…; the file name is what a person reads.
+              const name = warning.file?.split(/[?#]/)[0].split('/').pop();
+              const where = name && `${name}${warning.line ? `:${warning.line}` : ''}`;
               const body = <>
-                <span className="uxml-pane__warning-head"><span className="uxml-pane__badge">{warning.kind}</span>{where && <span className="uxml-pane__line">{where}</span>}</span>
+                <span className="uxml-pane__warning-head"><span className="uxml-pane__badge">{warning.kind}</span>{where && <span className="uxml-pane__line" title={warning.file}>{where}</span>}</span>
                 <span>{warning.message}</span>
               </>;
               return (

@@ -77,6 +77,17 @@ export function normalizeWarnings(groups, entryFile) {
   return out;
 }
 
+/** `[url, from]` pairs the parser asked for that `known(url, from)` could not supply. */
+export function pendingImports(source, known) {
+  const missing = [];
+  parse(source, undefined, { resolveImport(url, from) {
+    const text = known(url, from);
+    if (text == null) missing.push([url, from]);
+    return text ?? null;
+  } });
+  return missing;
+}
+
 /** Parse and paint one source revision into `paint`. Caller owns `dispose()`. */
 export function renderSource({ source, entryFile, resolveImport, theme, size }, paint) {
   const doc = parse(source, undefined, { resolveImport });

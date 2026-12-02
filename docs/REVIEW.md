@@ -139,3 +139,41 @@ Change: 오른쪽 정렬로 바꿔줘
 - 테스트 5개(줄 계산, 노드 인덱스·깊이, 경고 정규화·같은 줄 두 경고·외부 UXML). `npm test` 통과, 번들 265 KB / gzip 93 KB.
 - 시각 확인: Edge headless(CDP)로 300 px·500 px에서 초기, 요소 drawer, 선택+라벨, 초안 실패 → 복사 경로를 확인. DSH 실제 탭이 아닌 가짜 props 하네스이므로 DSH 테마 토큰과 CSP는 미확인.
 - 남은 작은 것: 300 px에서 프리셋이 `1920×10…`로 조금 잘림(툴팁으로 전체 확인 가능).
+
+## 9. Phase B 기록 (2026-12-02)
+
+### 구현
+
+| 조각 | DSH 0.2.2-rc.5 API | 파일 |
+| --- | --- | --- |
+| 파일 우클릭 → **UXML 미리보기 열기** (`.uxml`만) | `contextMenus.register({ target: 'file' })` → `sidebarRight.openResource(addr, { kind: 'uxml-preview', destination: 'sidebar' })` | `src/dsh.js` |
+| 탭이 자기 파일을 앎 | `useTabInfo().tab.contentId` = `dsh-resource://file/session/<id>/<path>` | `src/client.js`, `src/address.js` |
+| UXML·USS 읽기 | `remote.workspaceFiles.readBytes(sessionId, path, { baseFile })` | `src/dsh.js`, `src/sources.js` |
+| 저장 시 자동 갱신 | `resources.source(addr)` 버전 구독 + `pin` → `watch-roster.js` | `src/dsh.js`, `src/client.js` |
+
+- 참조 형식: 상대 경로, `/Assets/...`, UI Builder의 `project://database/Assets/...?fileID=…`. 중첩 `@import` 포함. Unity 루트는 `Assets/` 상위 후보 중 `ProjectSettings/ProjectVersion.txt`가 있는 곳.
+- 한도: USS 8개, 파일당 512 KiB, UTF-8(fatal). 거부되거나 못 읽은 참조는 엔진의 `import-unresolved` 진단으로 보인다.
+- 일반 클릭은 여전히 텍스트 편집기를 연다(`patterns` 없음, kind로만 열림). 가이드 카드는 내장 샘플을 연다.
+- DSH 접점은 `src/dsh.js`(등록·Remote·리소스)와 `src/address.js`(주소 문법) 두 파일. 빌드 진입점은 `src/dsh.js`.
+
+### PLAN과 다르게 간 결정
+
+**Host 쪽 경로 포함 검사(PLAN §5.1 6~7단계)를 만들지 않았다.** 근거: DSH 자체 HTML 미리보기(`ui-sidebar-documentpreview/src/client/html/read-relative.ts`)가 같은 문제를 클라이언트 문자열 검사 + Host의 세션 읽기 권한으로 푼다. `workspaceFiles` README도 "파일 읽기는 작업 공간 포함 검사를 하지 않고 조합된 파일시스템의 읽기 권한을 따른다"고 명시한다. 즉 이 플러그인이 읽을 수 있는 파일은 같은 세션의 에이전트와 DSH 내장 미리보기가 이미 읽을 수 있는 파일과 같다. 추가 방어로 `.uss` 확장자, 스킴·절대 경로·드라이브·역슬래시·NUL 거부, 파일 수·크기 한도를 둔다. 읽은 내용은 미리보기 화면에만 쓰이고, 초안에는 경로만 들어간다.
+더 엄격한 경계가 필요해지면(예: 공개 배포 정책) 그때 Host 플러그인을 추가한다.
+
+### 검증
+
+- 테스트 10개: 경로 해석·거부, Unity 루트 후보, 주소 왕복(Windows 경로 포함), 중첩 `@import`·`project://database`·한도, 기존 엔진·감시 테스트.
+- 브라우저 하네스(가짜 `remote`/`resources`/`contextMenus`, Edge CDP): `.uxml`에만 메뉴, `run` → `openResource` 인자, 탭 제목 `Menu.uxml`, USS 저장 → 한 번 재읽기 + "미리보기를 갱신했습니다" + 색 변경, 진단 `Common.uss:5`, 선택 → 초안에 절대 경로·줄·연결 USS·`Change:`.
+- **미검증:** 실제 DSH 탭(메뉴 노출, Shift+F10, CSP 아래 Yoga, 실제 change feed), Better Sidebar 연동(PLAN Step 4).
+
+### SOL 리뷰 반영
+
+- 못 읽은 USS(나중에 생기는 파일, 지워졌다 다시 생기는 파일)와 첫 읽기에 실패한 UXML도 감시한다. 버전이 없는 감시는 첫 상태를 기준선으로만 쓴다.
+- 여러 파일 변경을 150 ms로 묶어 한 번만 다시 읽는다. 수동 다시 불러오기는 즉시 실행한다.
+- 탭이 닫히면(`tab.signal`) 진행 중인 읽기도 취소한다. `pin`은 `subscribe`가 이미 스트림을 붙잡으므로 제거했다.
+- 512 KiB 한도는 `range.length`로 전송 전에 적용한다. USS 8개 한도는 성공이 아니라 시도 횟수로 센다.
+
+### 상류(`uxml-preview`)에 올릴 것
+
+- 중첩 `@import`의 `from`이 부모의 **원문 URL**이라, 다른 폴더의 같은 이름 USS(`a/main.uss`, `b/main.uss`가 각자 `shared.uss`를 import)가 엔진 안에서 하나로 합쳐진다. 엔진이 해석된 origin을 받거나 넘기도록 API를 바꾸면 `src/sources.js`의 `shortcut:` 주석을 걷어낼 수 있다.
