@@ -1,0 +1,14 @@
+{
+  "meta": {"title":"UXML preview (Step 0)","description":"Open UXML preview from the right sidebar start page. Draws a built-in Unity UI Toolkit sample with Yoga. It does not read or watch project files."},
+  "ui": {
+    "preview.title":"UXML preview (Step 0)", "preview.guide":"Draw a built-in Unity UI sample with Yoga.",
+    "preview.sampleRequest":"Read-only UXML preview sample. Review this element; do not edit packaged files.",
+    "preview.fewerWarnings":"Refreshed. Fewer warnings.", "preview.refreshed":"Preview refreshed.",
+    "preview.wasmError":"Yoga could not start. This DSH client may block WebAssembly. Reload to retry.",
+    "preview.renderError":"The sample could not render. Reload to retry.",
+    "preview.inserted":"Added to chat draft. Review it before sending.",
+    "preview.insertFailed":"Could not insert into the current draft. Copy the request instead.",
+    "preview.copied":"Request copied.", "preview.copyFailed":"Clipboard access failed. Select and copy the request below.",
+    "pane.actions":"Preview actions", "pane.preset":"Viewport preset", "pane.fit":"Fit", "pane.zoomOut":"Zoom out", "pane.zoomIn":"Zoom in", "pane.actual":"Actual size", "pane.theme":"Unity theme", "pane.runtime":"Runtime", "pane.editor":"Editor", "pane.loading":"Loading preview…", "pane.ready":"Ready", "pane.error":"Preview failed to load", "pane.stale":"Stale preview: this is the last successful render.", "pane.reload":"Reload", "pane.viewport":"UXML preview canvas", "pane.elements":"Elements", "pane.warnings":"Diagnostics", "pane.noElements":"No elements", "pane.noWarnings":"No warnings", "pane.selected":"Selected", "pane.hovered":"Hover", "pane.noSelection":"Select an element", "pane.addRequest":"Add request to chat", "pane.copyRequest":"Copy request"
+  }
+}
