@@ -15,7 +15,8 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 26px minmax(40px, 1fr) max-content minmax(44px, 64px) 18px;
+  /* The preset needs ~80px for "1920×1080" at 300px; the theme name is shorter. */
+  grid-template-columns: 26px minmax(48px, 4fr) minmax(48px, 3fr) max-content;
   align-items: center;
   column-gap: 3px;
   padding: 5px 6px;
@@ -75,45 +76,8 @@
   background: var(--dsw-alias-bg-layer-1);
 }
 
-.uxml-pane__actions {
-  position: relative;
-}
-
-.uxml-pane__logo {
-  inline-size: 26px;
-  padding: 0;
-  color: var(--dsw-alias-menu-icon, var(--dsw-alias-label-secondary));
-}
-
-.uxml-pane__logo[aria-expanded="true"] {
-  background: var(--dsw-alias-interactive-bg-active);
-}
-
-.uxml-pane__action-items {
-  position: absolute;
-  inset-block-start: calc(100% + 4px);
-  inset-inline-start: 0;
-  display: grid;
-  inline-size: max-content;
-  max-inline-size: 230px;
-  max-block-size: 40vh;
-  overflow: auto;
-  padding: 4px;
-  border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 7px;
-  color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-bg-layer-2);
-}
-
-.uxml-pane__action-items[hidden],
 .uxml-pane__drawer[hidden] {
   display: none;
-}
-
-.uxml-pane__action-items .uxml-pane__button {
-  justify-content: flex-start;
-  text-align: start;
-  overflow-wrap: anywhere;
 }
 
 .uxml-pane__zoom {
@@ -132,15 +96,36 @@
   font-size: .75rem;
 }
 
+.uxml-pane__zoom .uxml-pane__percent {
+  inline-size: auto;
+  min-inline-size: 38px;
+  padding-inline: 2px;
+}
+
+.uxml-pane__zoom .uxml-pane__button[aria-pressed="true"] {
+  background: var(--dsw-alias-interactive-bg-active);
+}
+
 .uxml-pane__status {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+  margin-inline-start: auto;
   color: var(--dsw-alias-label-secondary);
+  font-size: .75rem;
+}
+
+.uxml-pane__status-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .uxml-pane__status-dot {
   box-sizing: border-box;
   display: grid;
+  flex: 0 0 auto;
   place-items: center;
   inline-size: 13px;
   block-size: 13px;
@@ -179,6 +164,11 @@
   padding: 2px 6px;
   border-block-end: 1px solid var(--dsw-alias-border-l2);
   background: var(--dsw-alias-bg-layer-1);
+}
+
+.uxml-pane__notice > .uxml-pane__button {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .uxml-pane__notice > span {
@@ -282,28 +272,66 @@
   list-style: none;
 }
 
-.uxml-pane__drawer p,
-.uxml-pane__warning {
+.uxml-pane__drawer p {
   margin: 0;
   padding: 4px 6px;
   color: var(--dsw-alias-label-secondary);
-  overflow-wrap: anywhere;
 }
 
 .uxml-pane__warning + .uxml-pane__warning {
   border-block-start: 1px solid var(--dsw-alias-border-l2);
 }
 
+.uxml-pane__warning-button {
+  display: grid;
+  gap: 2px;
+  justify-content: stretch;
+  inline-size: 100%;
+  padding: 4px 6px;
+  color: var(--dsw-alias-label-secondary);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.uxml-pane__warning-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.uxml-pane__badge {
+  padding: 0 5px;
+  border-radius: 4px;
+  color: var(--dsw-alias-state-warn-label);
+  background: var(--dsw-alias-bg-layer-2);
+  font-size: .6875rem;
+  font-weight: 600;
+}
+
+.uxml-pane__count[data-alert] {
+  color: var(--dsw-alias-state-warn-label);
+  font-weight: 600;
+}
+
 .uxml-pane__node {
-  display: block;
+  justify-content: space-between;
   inline-size: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   text-align: start;
 }
 
+.uxml-pane__line {
+  flex: 0 0 auto;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: .6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .uxml-pane__footer {
+  display: grid;
+  gap: 3px;
   padding: 3px 6px;
   border-block-start: 1px solid var(--dsw-alias-border-l2);
   background: var(--dsw-alias-bg-base);
@@ -315,6 +343,34 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  margin: 0;
+}
+
+.uxml-pane__change,
+.uxml-pane__copy {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 5px;
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-layer-1);
+  font: inherit;
+}
+
+.uxml-pane__change {
+  flex: 1 1 auto;
+}
+
+.uxml-pane__copy {
+  inline-size: 100%;
+  resize: vertical;
+}
+
+.uxml-pane__change:focus-visible,
+.uxml-pane__copy:focus-visible {
+  outline: 2px solid var(--dsw-alias-border-selected, var(--dsw-alias-label-primary));
+  outline-offset: -2px;
 }
 
 .uxml-pane__selection,

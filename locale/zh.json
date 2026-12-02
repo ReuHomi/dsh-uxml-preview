@@ -7,6 +7,6 @@
     "preview.wasmError":"Yoga 无法启动。DSH 可能阻止了 WebAssembly。请重新加载。", "preview.renderError":"无法绘制示例。请重新加载。",
     "preview.inserted":"已加入聊天草稿。请检查后发送。", "preview.insertFailed":"无法插入当前草稿，请复制请求。",
     "preview.copied":"已复制请求。", "preview.copyFailed":"无法访问剪贴板。请手动复制请求。",
-    "pane.actions":"预览操作", "pane.preset":"视口预设", "pane.fit":"适应", "pane.zoomOut":"缩小", "pane.zoomIn":"放大", "pane.actual":"实际大小", "pane.theme":"Unity 主题", "pane.runtime":"运行时", "pane.editor":"编辑器", "pane.loading":"正在加载预览…", "pane.ready":"就绪", "pane.error":"无法加载预览", "pane.stale":"预览已过期。当前显示上一次成功的结果。", "pane.reload":"重新加载", "pane.viewport":"UXML 预览画布", "pane.elements":"元素", "pane.warnings":"诊断", "pane.noElements":"没有元素", "pane.noWarnings":"没有警告", "pane.selected":"已选中", "pane.hovered":"指向", "pane.noSelection":"请选择元素", "pane.addRequest":"加入聊天草稿", "pane.copyRequest":"复制请求"
+    "pane.zoom":"缩放", "pane.staleShort":"已过期", "pane.showElement":"选择此元素", "pane.change":"修改请求", "pane.changePlaceholder":"要修改什么？（可选）", "pane.preset":"视口预设", "pane.fit":"适应", "pane.zoomOut":"缩小", "pane.zoomIn":"放大", "pane.actual":"实际大小", "pane.theme":"Unity 主题", "pane.runtime":"运行时", "pane.editor":"编辑器", "pane.loading":"正在加载预览…", "pane.ready":"就绪", "pane.error":"无法加载预览", "pane.stale":"预览已过期。当前显示上一次成功的结果。", "pane.reload":"重新加载", "pane.viewport":"UXML 预览画布", "pane.elements":"元素", "pane.warnings":"诊断", "pane.noElements":"没有元素", "pane.noWarnings":"没有警告", "pane.selected":"已选中", "pane.hovered":"指向", "pane.noSelection":"请选择元素", "pane.addRequest":"加入聊天草稿", "pane.copyRequest":"复制请求"
   }
 }
