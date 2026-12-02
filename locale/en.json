@@ -1,12 +1,11 @@
 {
   "meta": {
    "title": "UXML preview",
-   "description": "Right-click a .uxml file and choose Open UXML preview. Draws it and its USS with Yoga, refreshes on save, and adds element requests to the chat draft."
+   "description": "Open a .uxml file and press UXML preview, or right-click it. Draws it and its USS with Yoga, refreshes on save, and adds element requests to the chat draft."
   },
   "ui": {
    "preview.title": "UXML preview",
-   "preview.guide": "Draw a built-in Unity UI sample. Right-click a .uxml file to preview it.",
-   "preview.sampleRequest": "Read-only UXML preview sample. Review this element; do not edit packaged files.",
+   "preview.guide": "Draw a built-in Unity UI sample. To preview your own file, open a .uxml file and press UXML preview.",
    "preview.fewerWarnings": "Refreshed. Fewer warnings.",
    "preview.refreshed": "Preview refreshed.",
    "preview.wasmError": "Yoga could not start. This DSH client may block WebAssembly. Reload to retry.",
@@ -45,6 +44,7 @@
    "pane.copyRequest": "Copy request",
    "menu.open": "Open UXML preview",
    "menu.openFailed": "Could not open the UXML preview.",
+   "menu.short": "UXML preview",
    "preview.readError": "Could not read the UXML file."
   }
 }

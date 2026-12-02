@@ -12,6 +12,8 @@ const sizes = [[1920, 1080], [1280, 720], [1080, 1920]];
 const presets = sizes.map(([width, height], id) => ({ id: String(id), label: `${width}×${height}` }));
 const MIN_ZOOM = .05, MAX_ZOOM = 2;
 const mark = (name) => performance.mark(`uxml-preview:${name}`);
+// Agent-facing text stays English in every UI language, like the draft labels and diagnostics.
+const SAMPLE_REQUEST = 'Read-only UXML preview sample. Review this element; do not edit packaged files.';
 
 function shadowOf(root) {
   if (root.shadowRoot) return root.shadowRoot;
@@ -219,7 +221,7 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
     const src = loaded.current;
     // Host-reported absolute paths: unambiguous for the agent even with several Unity projects open.
     const linked = file ? src.sheets.map(sheet => sheet.path).join(', ') || '—' : 'sample.uss';
-    const request = `\n${file ? '' : `${t('preview.sampleRequest')}\n`}Target: ${selected.target} · ${src.entry.path}:${selected.line}\nUSS classes: ${selected.classes.map(name => `.${name}`).join(', ') || '—'}\nLinked USS: ${linked}\nPreview: ${width} × ${height}, ${theme}\n${intent ? `Change: ${intent}\n` : ''}`;
+    const request = `\n${file ? '' : `${SAMPLE_REQUEST}\n`}Target: ${selected.target} · ${src.entry.path}:${selected.line}\nUSS classes: ${selected.classes.map(name => `.${name}`).join(', ') || '—'}\nLinked USS: ${linked}\nPreview: ${width} × ${height}, ${theme}\n${intent ? `Change: ${intent}\n` : ''}`;
     let accepted = false;
     try {
       const span = inputActions?.captureInsertion();

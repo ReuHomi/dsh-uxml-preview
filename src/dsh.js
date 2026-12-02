@@ -6,6 +6,7 @@ import { fileAddress, parseFileAddress, isUxml, basename } from './address.js';
 import en from '../locale/en.json';
 import ko from '../locale/ko.json';
 import zh from '../locale/zh.json';
+import ja from '../locale/ja.json';
 
 const id = 'dsh-uxml-preview';
 const ns = 'uxmlPreview';
@@ -63,7 +64,7 @@ mark('factory');
 export const inject = ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight', 'contextMenus', 'remote', 'remote.workspaceFiles', 'resources'];
 export function apply(ctx) {
   mark('client-apply');
-  ctx.effect(() => ctx.locale.register(ns, { en: en.ui, ko: ko.ui, zh: zh.ui }));
+  ctx.effect(() => ctx.locale.register(ns, { en: en.ui, zh: zh.ui, ja: ja.ui, ko: ko.ui }));
   const t = ctx.locale.bind(ns);
   const ios = new Map();
   const files = { io: (sessionId) => ios.get(sessionId) ?? ios.set(sessionId, sessionIo(ctx, sessionId)).get(sessionId) };
@@ -76,6 +77,26 @@ export function apply(ctx) {
     guide: [{ id: 'sample', order: 90, title: () => t('preview.title'), description: () => t('preview.guide'), icon: GuideIcon }],
   }));
   ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({ name: 'sidebar.right.pane.tab', key: id, locale: ns }, Body)));
+  // A normal click opens the file in DSH's document tab; offer the preview from its toolbar.
+  const open = (sessionId, path) => ctx.sidebarRight.openResource(fileAddress(sessionId, path), { kind, destination: 'sidebar' });
+  const OpenButton = ({ absolutePath, sessionId }) => isUxml(absolutePath)
+    ? <button type="button" title={t('menu.open')} onClick={() => open(sessionId, absolutePath.replace(/\\/g, '/'))}
+        style={{ font: 'inherit', fontSize: 12, color: 'inherit', background: 'transparent', border: '1px solid currentColor', borderRadius: 4, padding: '1px 8px', opacity: 0.85, cursor: 'pointer', whiteSpace: 'nowrap' }}>{t('menu.short')}</button>
+    : null;
+  for (const name of ['sidebar.right.tab.document.actions', 'sidebar.right.tab.document.unpreviewable']) {
+    ctx.effect(() => ctx.slots.inject(name, () => ctx.slots.register({ name, id: `${id}/open`, order: 10, label: () => t('menu.open') }, OpenButton)));
+  }
+  // Better Sidebar (optional) takes the file click with its own editor; offer the preview there too.
+  ctx.plugin({
+    name: `${id}/better-sidebar`,
+    inject: ['betterSidebar'],
+    apply(sub) {
+      const bs = sub.betterSidebar;
+      const action = { id: `${id}:open`, label: () => t('menu.short'), title: () => t('menu.open'), run: (c) => open(c.sessionId, c.path.replace(/\\/g, '/')) };
+      if (bs.features?.includes('tabActions')) sub.effect(() => bs.registerTabAction({ ...action, when: (c) => !c.isDir && isUxml(c.path) }));
+      if (bs.features?.includes('fileActions')) sub.effect(() => bs.registerFileAction({ ...action, label: () => t('menu.open'), when: (r) => !r.isDir && !!r.sessionId && isUxml(r.path) }));
+    },
+  });
   ctx.effect(() => ctx.contextMenus.register({
     id: `${id}/open`,
     target: 'file',
@@ -85,7 +106,7 @@ export function apply(ctx) {
       label: t('menu.open'),
       failureLabel: t('menu.openFailed'),
       // async: a throw from openResource becomes the menu's visible failure toast
-      run: async () => { ctx.sidebarRight.openResource(fileAddress(target.sessionId, target.path), { kind, destination: 'sidebar' }); },
+      run: async () => { open(target.sessionId, target.path); },
     }] : [],
   }));
 }

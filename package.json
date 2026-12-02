@@ -1,6 +1,6 @@
 {
   "name": "dsh-uxml-preview",
-  "version": "0.1.0-step.2",
+  "version": "0.1.0-step.5",
   "private": true,
   "type": "module",
   "description": "Preview Unity UXML/USS files with Yoga in the DSH right sidebar.",
@@ -34,6 +34,7 @@
       "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
         "@deepseek-ai/dsh-client-ui-conversation",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-context-menu",

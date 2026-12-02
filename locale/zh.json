@@ -1,12 +1,11 @@
 {
   "meta": {
    "title": "UXML 预览",
-   "description": "右键点击 .uxml 文件并选择打开 UXML 预览。用 Yoga 绘制 UXML 和 USS，保存后刷新，并把元素请求加入聊天草稿。"
+   "description": "打开 .uxml 文件并点击 UXML 预览，或右键点击该文件。用 Yoga 绘制 UXML 和 USS，保存后刷新，并把元素请求加入聊天草稿。"
   },
   "ui": {
    "preview.title": "UXML 预览",
-   "preview.guide": "绘制内置 Unity UI 示例。右键点击 .uxml 文件即可预览。",
-   "preview.sampleRequest": "这是只读 UXML 示例。请检查此元素，不要修改插件内的文件。",
+   "preview.guide": "绘制内置 Unity UI 示例。要预览自己的文件，请打开 .uxml 文件并点击 UXML 预览。",
    "preview.fewerWarnings": "预览已刷新，警告减少。",
    "preview.refreshed": "预览已刷新。",
    "preview.wasmError": "Yoga 无法启动。DSH 可能阻止了 WebAssembly。请重新加载。",
@@ -45,6 +44,7 @@
    "pane.copyRequest": "复制请求",
    "menu.open": "打开 UXML 预览",
    "menu.openFailed": "无法打开 UXML 预览。",
+   "menu.short": "UXML 预览",
    "preview.readError": "无法读取 UXML 文件。"
   }
 }
