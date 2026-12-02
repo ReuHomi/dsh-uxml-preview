@@ -1,6 +1,6 @@
 {
   "name": "dsh-uxml-preview",
-  "version": "0.1.0-step.5",
+  "version": "0.1.0-step.6",
   "private": true,
   "type": "module",
   "description": "Preview Unity UXML/USS files with Yoga in the DSH right sidebar.",

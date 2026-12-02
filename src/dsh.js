@@ -79,7 +79,9 @@ export function apply(ctx) {
   ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({ name: 'sidebar.right.pane.tab', key: id, locale: ns }, Body)));
   // A normal click opens the file in DSH's document tab; offer the preview from its toolbar.
   const open = (sessionId, path) => ctx.sidebarRight.openResource(fileAddress(sessionId, path), { kind, destination: 'sidebar' });
-  const OpenButton = ({ absolutePath, sessionId }) => isUxml(absolutePath)
+  // shortcut: rc.5 passes these slots only `absolutePath`, so a file from another session shown in this
+  // sidebar opens against the sidebar's session. Use the tab's contentId when DSH passes it to these slots.
+  const OpenButton =({ absolutePath, sessionId }) => isUxml(absolutePath)
     ? <button type="button" title={t('menu.open')} onClick={() => open(sessionId, absolutePath.replace(/\\/g, '/'))}
         style={{ font: 'inherit', fontSize: 12, color: 'inherit', background: 'transparent', border: '1px solid currentColor', borderRadius: 4, padding: '1px 8px', opacity: 0.85, cursor: 'pointer', whiteSpace: 'nowrap' }}>{t('menu.short')}</button>
     : null;
