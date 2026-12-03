@@ -14,39 +14,48 @@ const kind = 'uxml-preview';
 const MAX_FILE_BYTES = 512 * 1024;
 const mark = (name) => performance.mark(`uxml-preview:${name}`);
 
-const readFailure = (message) => Object.assign(new Error(message), { sourceRead: true });
+const readFailure = (message, extra) => Object.assign(new Error(message), { sourceRead: true }, extra);
+const slash = (path) => path.replace(/\\/g, '/');
 
 /** Reads go through the Session's own Host read authority, like DSH's HTML preview. */
 function sessionIo(ctx, sessionId) {
   const remote = ctx.remote.workspaceFiles;
   return {
-    async read(path, baseFile, signal) {
+    async read(path, baseFile, signal, confine) {
       // Ask for one byte past the cap so an oversized file is refused without transferring it.
       const range = { length: MAX_FILE_BYTES + 1 };
       const result = await remote.readBytes(sessionId, path, baseFile ? { baseFile, range } : { range }, signal);
-      if (!result.ok) throw readFailure(result.error.message);
+      if (!result.ok) throw readFailure(result.error.message, { code: result.error.code, details: result.error.details });
       const { data, absolutePath, version, eof } = result.value;
+      // readBytes follows the Session's read authority, outside the workspace too; an automatic sheet must not.
+      // shortcut: checked after the read, not bound to it; the bytes stay in this tab. Bind it when DSH offers a confined read.
+      if (confine && !await this.inWorkspace(absolutePath, signal)) throw readFailure(`${basename(absolutePath)} is outside the workspace`, { refused: true });
       if (data.byteLength > MAX_FILE_BYTES || !eof) throw readFailure(`${basename(absolutePath)} is larger than ${MAX_FILE_BYTES / 1024} KiB`);
       let text;
       try { text = new TextDecoder('utf-8', { fatal: true }).decode(data); } catch { throw readFailure(`${basename(absolutePath)} is not UTF-8 text`); }
-      return { text, path: absolutePath.replace(/\\/g, '/'), version };
+      return { text, path: slash(absolutePath), version };
     },
     async exists(path, signal) {
       return (await remote.stat(sessionId, path, signal)).ok;
     },
+    /** The Host's `list` resolves links and refuses a directory outside the workspace; fail closed on any error. */
+    async inWorkspace(path, signal) {
+      const dir = slash(path).replace(/\/[^/]*$/, '') || '/';
+      return (await remote.list(sessionId, /^[a-z]:$/i.test(dir) ? `${dir}/` : dir, signal).catch(() => ({ ok: false }))).ok;
+    },
     /**
-     * Call `notify` when the file moves away from `version`. Without a version (a file the
-     * last load could not read), the first frame is the baseline, so only its appearance notifies.
+     * Call `notify` when the file moves away from `version`. Without a version the last read
+     * failed, so a failed frame is the baseline and the first live frame notifies once; the
+     * roster keeps this subscription across reloads, so a file that stays unreadable cannot loop.
      * Subscribing holds the Host change feed open (dsh-client-resources resources.ts).
      */
     watch(path, version, signal, notify) {
       const source = ctx.resources.source(fileAddress(sessionId, path));
-      let last = version === undefined ? undefined : `live:${version}`;
+      let last = version === undefined ? 'failed' : `live:${version}`;
       const observe = () => {
         const next = source.getSnapshot();
         if (next.status !== 'live' && next.status !== 'failed') return;
-        const key = next.status === 'live' ? `live:${next.value?.version}` : `failed:${next.failure?.code}`;
-        if (last === undefined) { last = key; return; }
+        const key = next.status === 'live' ? `live:${next.value?.version}` : 'failed';
         if (key !== last) { last = key; notify(); }
       };
       const unsubscribe = source.subscribe(observe);

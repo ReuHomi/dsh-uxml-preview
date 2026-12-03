@@ -101,3 +101,58 @@ test('missing references use the same read budget', async () => {
   await loadSources('/w/a.uxml', io, undefined);
   assert.equal(io.reads.length, 1 + MAX_SHEETS);
 });
+
+// Issue #1 regressions.
+const entry1 = '/workspace/Game/Assets/UI/Main.uxml';
+const uxml1 = (styles) => `<ui:UXML xmlns:ui="UnityEngine.UIElements">${styles}<ui:Button name="save" /></ui:UXML>`;
+
+test('a repeated Style link uses one read and stays resolved', async () => {
+  const { parse } = await import('uxml-preview');
+  const source = uxml1('<Style src="Common.uss" />'.repeat(MAX_SHEETS + 1));
+  let reads = 0;
+  const loaded = await loadSources(entry1, {
+    async read(path) {
+      if (path === entry1) return { path, text: source, version: 'v1' };
+      reads += 1;
+      return { path: '/workspace/Game/Assets/UI/Common.uss', text: 'Button { width: 10px; }', version: 'v1' };
+    },
+    async exists() { return false; },
+  });
+  const doc = parse(source, undefined, { resolveImport: loaded.resolve });
+  // The engine lists each <Style> tag; the loader's own list names each file once.
+  assert.deepEqual({ reads, sheets: loaded.sheets.length, unresolved: doc.warnings.filter(w => w.kind === 'import-unresolved').length },
+    { reads: 1, sheets: 1, unresolved: 0 });
+});
+
+test('a missing sheet is watched at the path the Host reports', async () => {
+  const fromHost = '/workspace/Game/Assets/UI/Common.uss';
+  const source = uxml1('<Style src="Styles//../Common.uss" />');
+  const loaded = await loadSources(entry1, {
+    async read(path) {
+      if (path === entry1) return { path, text: source, version: 'v1' };
+      throw Object.assign(new Error('not found'), { code: 'workspace-file/not-found', details: { path: fromHost } });
+    },
+    async exists() { return false; },
+  });
+  assert.deepEqual(loaded.missing, [fromHost]);
+  assert.equal(expectedPath({ path: 'Styles//../Common.uss', baseFile: entry1 }), fromHost, 'the guess collapses empty segments too');
+});
+
+test('sheet reads ask for confinement; a refused or outside sheet is neither applied nor watched', async () => {
+  const source = uxml1('<Style src="Ok.uss" /><Style src="../../../../Out.uss" /><Style src="../../../../Gone.uss" />');
+  const confined = [];
+  const loaded = await loadSources(entry1, {
+    async read(path, baseFile, signal, confine) {
+      if (path === entry1) return { path, text: source, version: 'v1' };
+      confined.push(confine);
+      if (path === 'Ok.uss') return { path: '/workspace/Game/Assets/UI/Ok.uss', text: '', version: 'v1' };
+      if (path.endsWith('Out.uss')) throw Object.assign(new Error('outside'), { refused: true });
+      throw new Error('not found');
+    },
+    async exists() { return false; },
+    async inWorkspace(path) { return path.startsWith('/workspace/'); },
+  });
+  assert.deepEqual(confined, [true, true, true]);
+  assert.deepEqual(loaded.sheets.map(s => s.path), ['/workspace/Game/Assets/UI/Ok.uss']);
+  assert.deepEqual(loaded.missing, [], '/Gone.uss is outside the workspace, so it is not watched');
+});

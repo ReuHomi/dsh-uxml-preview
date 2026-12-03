@@ -61,8 +61,12 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
     active.current?.release();
     active.current = null;
   }, []);
+  const chosen = useRef(null); // the last target the user picked; its draft text survives refreshes
   const choose = useCallback((node) => {
     setSelected(node);
+    const key = node && `${node.target}\n${node.line}`;
+    if (key === chosen.current) return;
+    chosen.current = key;
     setChange('');
     replaceCopy(null);
     setFeedback(null);
@@ -87,8 +91,7 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
     const signal = AbortSignal.any([abort.signal, tab.signal]);
     if (active.current) active.current.stage.inert = true;
     setStale(Boolean(active.current));
-    setStatus('loading');
-    choose(null);
+    setStatus('loading'); // `stale` blocks a request against the old selection until the new paint confirms it
     setHover(null);
     void (async () => {
       const host = surface.current;
@@ -105,6 +108,7 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
         })
         : { entry:{ text:uxml, path:'sample.uxml' }, resolve:(url, from) => url === 'sample.uss' && from === null ? uss : null, sheets:[] };
       if (cancelled || tab.signal.aborted) return;
+      if (file) watching.current?.(src); // before the paint, so a save can recover a failed first paint
       const stage = document.createElement('div');
       stage.className = `stage ${theme}`;
       stage.style.width = `${width}px`;
@@ -142,7 +146,8 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
         active.current = { stage, view, mapping, overlays, release() { try { rendered.dispose(); } finally { stage.remove(); } } };
         committed = true;
         loaded.current = src;
-        watching.current?.(src);
+        // Keep the selection only when the new paint has the same element; otherwise the user picks again.
+        setSelected(old => old && [...mapping.values()].find(node => node.target === old.target && node.line === old.line) || null);
         try { prev?.release(); } catch (error) { console.error('[dsh-uxml-preview] Dispose failed', error); }
         setDrawnSize({width,height});
         setNodes([...mapping.values()]);
