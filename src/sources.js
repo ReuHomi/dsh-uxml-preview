@@ -24,7 +24,7 @@ export function expectedPath(target) {
   if (!target.baseFile) return target.path;
   const out = [];
   for (const part of `${target.baseFile.slice(0, target.baseFile.lastIndexOf('/') + 1)}${target.path}`.split('/')) {
-    if (part === '..') { if (out.length > 1) out.pop(); } else if (part !== '.') out.push(part);
+    if (part === '..') { if (out.length > 1) out.pop(); } else if (part !== '.' && (part !== '' || out.length === 0)) out.push(part);
   }
   return out.join('/');
 }
@@ -38,7 +38,9 @@ export function unityRootCandidates(path) {
 }
 
 /**
- * @param io `{ read(path, baseFile, signal) -> { text, path, version }, exists(path, signal) -> boolean }`
+ * @param io `{ read(path, baseFile, signal, confine) -> { text, path, version }, exists(path, signal) -> boolean,
+ *   inWorkspace?(path, signal) -> boolean }`. With `confine`, `read` refuses a file outside the workspace
+ *   with an error carrying `refused: true`; such a sheet is neither applied nor watched.
  * @returns `{ entry, resolve(url, from), sheets: [{ url, path, version }], missing: [path], unityRoot }`
  */
 export async function loadSources(entryPath, io, signal) {
@@ -61,15 +63,18 @@ export async function loadSources(entryPath, io, signal) {
     const fresh = pendingImports(entry.text, resolve).filter(([url, from]) => !results.has(key(url, from)));
     if (fresh.length === 0) break;
     for (const [url, from] of fresh) {
+      if (results.has(key(url, from))) continue; // a repeated link: one read, and its result stays
       const target = reads < MAX_SHEETS ? resolveStyle(url, paths.get(from), unityRoot) : null;
       if (target) reads++;
       let file = null;
       if (target) {
         try {
-          file = await io.read(target.path, target.baseFile, signal);
+          file = await io.read(target.path, target.baseFile, signal, true);
         } catch (error) {
           if (signal?.aborted) throw error;
-          missing.push(expectedPath(target));
+          // Watch where the Host looked, so a file that appears there refreshes the preview.
+          const path = error?.refused ? null : error?.details?.path?.replace(/\\/g, '/') ?? expectedPath(target);
+          if (path && (!io.inWorkspace || await io.inWorkspace(path, signal))) missing.push(path);
         }
       }
       results.set(key(url, from), file);
