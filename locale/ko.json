@@ -40,7 +40,7 @@
    "pane.selected": "선택",
    "pane.hovered": "가리키는 요소",
    "pane.noSelection": "요소를 선택하세요",
-   "pane.addRequest": "채팅 초안에 추가",
+   "pane.addRequest": "채팅 초안에 요청 추가",
    "pane.copyRequest": "요청 복사",
    "menu.open": "UXML 미리보기 열기",
    "menu.openFailed": "UXML 미리보기를 열지 못했습니다.",

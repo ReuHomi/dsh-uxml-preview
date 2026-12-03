@@ -40,7 +40,7 @@
    "pane.selected": "選択中",
    "pane.hovered": "ホバー中",
    "pane.noSelection": "要素を選択してください",
-   "pane.addRequest": "チャットの下書きに追加",
+   "pane.addRequest": "チャットの下書きにリクエストを追加",
    "pane.copyRequest": "リクエストをコピー",
    "menu.open": "UXML プレビューを開く",
    "menu.openFailed": "UXML プレビューを開けませんでした。",
