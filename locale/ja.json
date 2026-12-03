@@ -5,7 +5,7 @@
   },
   "ui": {
    "preview.title": "UXML プレビュー",
-   "preview.guide": "組み込みの Unity UI サンプルを描画します。自分のファイルは、.uxml ファイルを開いて UXML プレビューを押してください。",
+   "preview.guide": "このワークスペースから .uxml ファイルを選択するか、組み込みサンプルを開いてください。",
    "preview.fewerWarnings": "更新しました。警告が減りました。",
    "preview.refreshed": "プレビューを更新しました。",
    "preview.wasmError": "Yoga を起動できませんでした。DSH が WebAssembly をブロックしている可能性があります。再読み込みしてください。",
@@ -45,6 +45,12 @@
    "menu.open": "UXML プレビューを開く",
    "menu.openFailed": "UXML プレビューを開けませんでした。",
    "menu.short": "UXML プレビュー",
-   "preview.readError": "UXML ファイルを読み込めませんでした。"
+   "preview.readError": "UXML ファイルを読み込めませんでした。",
+   "picker.title": "UXML ファイルを選択",
+   "picker.loading": "このワークスペースで .uxml ファイルを検索しています…",
+   "picker.empty": "このワークスペースに .uxml ファイルはありません。",
+   "picker.error": "このワークスペースを検索できませんでした。",
+   "picker.more": "最初の一致項目のみ表示しています。",
+   "picker.sample": "組み込みサンプルを開く"
   }
 }

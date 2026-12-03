@@ -5,7 +5,7 @@
   },
   "ui": {
    "preview.title": "UXML 미리보기",
-   "preview.guide": "내장 Unity UI 샘플을 그립니다. 내 파일은 .uxml 파일을 열고 UXML 미리보기 버튼을 누르세요.",
+   "preview.guide": "이 작업 공간의 .uxml 파일을 골라 미리 보거나, 내장 샘플을 엽니다.",
    "preview.fewerWarnings": "미리보기를 갱신했습니다. 경고가 줄었습니다.",
    "preview.refreshed": "미리보기를 갱신했습니다.",
    "preview.wasmError": "Yoga를 시작하지 못했습니다. DSH가 WebAssembly 실행을 차단했을 수 있습니다. 다시 불러오세요.",
@@ -45,6 +45,12 @@
    "menu.open": "UXML 미리보기 열기",
    "menu.openFailed": "UXML 미리보기를 열지 못했습니다.",
    "menu.short": "UXML 미리보기",
-   "preview.readError": "UXML 파일을 읽지 못했습니다."
+   "preview.readError": "UXML 파일을 읽지 못했습니다.",
+   "picker.title": "UXML 파일 선택",
+   "picker.loading": "작업 공간에서 .uxml 파일을 찾는 중…",
+   "picker.empty": "이 작업 공간에 .uxml 파일이 없습니다.",
+   "picker.error": "작업 공간을 검색하지 못했습니다.",
+   "picker.more": "처음 찾은 일부만 표시합니다.",
+   "picker.sample": "내장 샘플 열기"
   }
 }

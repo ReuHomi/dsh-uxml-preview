@@ -5,7 +5,7 @@
   },
   "ui": {
    "preview.title": "UXML preview",
-   "preview.guide": "Draw a built-in Unity UI sample. To preview your own file, open a .uxml file and press UXML preview.",
+   "preview.guide": "Choose a .uxml file from this workspace, or open the built-in sample.",
    "preview.fewerWarnings": "Refreshed. Fewer warnings.",
    "preview.refreshed": "Preview refreshed.",
    "preview.wasmError": "Yoga could not start. This DSH client may block WebAssembly. Reload to retry.",
@@ -45,6 +45,12 @@
    "menu.open": "Open UXML preview",
    "menu.openFailed": "Could not open the UXML preview.",
    "menu.short": "UXML preview",
-   "preview.readError": "Could not read the UXML file."
+   "preview.readError": "Could not read the UXML file.",
+   "picker.title": "Choose a UXML file",
+   "picker.loading": "Searching this workspace for .uxml files…",
+   "picker.empty": "No .uxml files in this workspace.",
+   "picker.error": "Could not search this workspace.",
+   "picker.more": "Showing the first matches only.",
+   "picker.sample": "Open the built-in sample"
   }
 }

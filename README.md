@@ -53,7 +53,8 @@ The preview panel lets you:
 - Read **Diagnostics** for references the preview could not resolve and for
   features that Unity draws differently.
 
-Opening the preview tab without a file shows a built-in sample.
+If you open the preview tab without a file, it lists the `.uxml` files in the
+workspace. Choose one to preview it, or open the built-in sample.
 
 ## What it reads
 
