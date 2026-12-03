@@ -40,7 +40,7 @@
    "pane.selected": "已选中",
    "pane.hovered": "悬停",
    "pane.noSelection": "请选择元素",
-   "pane.addRequest": "加入聊天草稿",
+   "pane.addRequest": "将请求加入聊天草稿",
    "pane.copyRequest": "复制请求",
    "menu.open": "打开 UXML 预览",
    "menu.openFailed": "无法打开 UXML 预览。",
