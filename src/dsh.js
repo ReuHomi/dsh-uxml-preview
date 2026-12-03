@@ -2,6 +2,7 @@
 // resource watches. A DSH upgrade should change this file and address.js only.
 import React from 'react';
 import { MountedPreview } from './client.js';
+import { FilePicker } from './picker.js';
 import { fileAddress, parseFileAddress, isUxml, basename } from './address.js';
 import en from '../locale/en.json';
 import ko from '../locale/ko.json';
@@ -34,6 +35,19 @@ function sessionIo(ctx, sessionId) {
       let text;
       try { text = new TextDecoder('utf-8', { fatal: true }).decode(data); } catch { throw readFailure(`${basename(absolutePath)} is not UTF-8 text`); }
       return { text, path: slash(absolutePath), version };
+    },
+    /** Workspace-relative .uxml paths, shallow first; `more` when the Host cut the search short. */
+    async listUxml(signal) {
+      const result = await remote.search(sessionId, { query: '.uxml', excludedPaths: ['node_modules', 'Library', 'Temp', 'Logs', 'obj'], includeHidden: false, respectGitignore: true }, signal);
+      if (!result.ok) throw readFailure(result.error.message);
+      // shortcut: the query also matches Unity's X.uxml.meta files, which use up the Host result cap before the filter; narrow it if a large project shows "first matches only" too early.
+      const { matches, truncated, incomplete } = result.value;
+      return { paths: matches.filter(m => m.type === 'file' && isUxml(m.path)).map(m => m.path), more: truncated || incomplete };
+    },
+    async absolute(path, signal) {
+      const result = await remote.stat(sessionId, path, signal);
+      if (!result.ok) throw readFailure(result.error.message);
+      return result.value.absolutePath.replace(/\\/g, '/');
     },
     async exists(path, signal) {
       return (await remote.stat(sessionId, path, signal)).ok;
@@ -77,7 +91,17 @@ export function apply(ctx) {
   const t = ctx.locale.bind(ns);
   const ios = new Map();
   const files = { io: (sessionId) => ios.get(sessionId) ?? ios.set(sessionId, sessionIo(ctx, sessionId)).get(sessionId) };
-  const Body = (props) => <MountedPreview {...props} files={files} />;
+  const Body = (props) => {
+    const tab = props.useTabInfo().tab;
+    const [sample, setSample] = React.useState(false);
+    if (sample || parseFileAddress(tab.contentId)) return <MountedPreview {...props} files={files} />;
+    return <FilePicker t={props.t} io={files.io(props.sessionId)} onSample={() => setSample(true)}
+      onOpen={(path) => {
+        // The root open acts on the mounted session; skip it if the user switched sessions or closed the tab during the stat.
+        if (tab.signal.aborted || ctx.sidebarRight.mounted.getSnapshot() !== props.sessionId) return;
+        ctx.sidebarRight.openResource(fileAddress(props.sessionId, path), { kind, replaceTab: tab.id });
+      }} />;
+  };
   ctx.effect(() => ctx.sidebarRightTabs.register({
     id, kind,
     // No `patterns`: a normal click keeps opening the text editor; this tab opens only by kind.

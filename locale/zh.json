@@ -5,7 +5,7 @@
   },
   "ui": {
    "preview.title": "UXML 预览",
-   "preview.guide": "绘制内置 Unity UI 示例。要预览自己的文件，请打开 .uxml 文件并点击 UXML 预览。",
+   "preview.guide": "从此工作区选择一个 .uxml 文件，或打开内置示例。",
    "preview.fewerWarnings": "预览已刷新，警告减少。",
    "preview.refreshed": "预览已刷新。",
    "preview.wasmError": "Yoga 无法启动。DSH 可能阻止了 WebAssembly。请重新加载。",
@@ -45,6 +45,12 @@
    "menu.open": "打开 UXML 预览",
    "menu.openFailed": "无法打开 UXML 预览。",
    "menu.short": "UXML 预览",
-   "preview.readError": "无法读取 UXML 文件。"
+   "preview.readError": "无法读取 UXML 文件。",
+   "picker.title": "选择 UXML 文件",
+   "picker.loading": "正在此工作区中搜索 .uxml 文件…",
+   "picker.empty": "此工作区中没有 .uxml 文件。",
+   "picker.error": "无法搜索此工作区。",
+   "picker.more": "仅显示最先匹配的文件。",
+   "picker.sample": "打开内置示例"
   }
 }
