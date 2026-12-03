@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 const manifest = JSON.parse(await readFile('package.json', 'utf8'));
 await mkdir('lib',{recursive:true});
-const result = await build({entryPoints:['src/client.js'], outfile:'lib/client.js', write:false, bundle:true, platform:'browser', format:'cjs', external:['react'], loader:{'.js':'jsx','.css':'text','.uxml':'text','.uss':'text'}, target:'chrome130', minify:true, legalComments:'inline', metafile:true, banner:{js:`/* See LICENSE and THIRD-PARTY-NOTICES.md. */\nwindow.__ModuleLoader__.load({id:${JSON.stringify(manifest.name)},factory:function(require){const module={exports:{}};let exports=module.exports;`}, footer:{js:'return module.exports;}});'}});
+const result = await build({entryPoints:['src/dsh.js'], outfile:'lib/client.js', write:false, bundle:true, platform:'browser', format:'cjs', external:['react'], loader:{'.js':'jsx','.css':'text','.uxml':'text','.uss':'text'}, target:'chrome130', minify:true, legalComments:'inline', metafile:true, banner:{js:`/* See LICENSE and THIRD-PARTY-NOTICES.md. */\nwindow.__ModuleLoader__.load({id:${JSON.stringify(manifest.name)},factory:function(require){const module={exports:{}};let exports=module.exports;`}, footer:{js:'return module.exports;}});'}});
 const output = result.outputFiles[0];
 const wasm = Object.keys(result.metafile.inputs).some(p=>p.includes('yoga-wasm-base64-esm'));
 if (!wasm) throw new Error('Inline Yoga WASM not included');

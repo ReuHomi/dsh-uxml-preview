@@ -1,46 +1,19 @@
 import React from 'react';
-import { loadLayoutEngine, parse, render, NODE_ATTRIBUTE, PART_OWNER_ATTRIBUTE } from 'uxml-preview';
+import { readyEngine, renderSource, hit } from './engine.js';
 import { PreviewPane } from './pane.js';
+import { loadSources } from './sources.js';
+import { parseFileAddress, basename } from './address.js';
+import { createWatchRoster } from './watch-roster.js';
 import uxml from './sample.uxml';
 import uss from './sample.uss';
-import en from '../locale/en.json';
-import ko from '../locale/ko.json';
-import zh from '../locale/zh.json';
 
-const { useCallback, useEffect, useRef, useState } = React;
-const id = 'dsh-uxml-preview';
-const ns = 'uxmlPreviewStep0';
-const kind = 'uxml-preview-step0';
+const { useCallback, useEffect, useMemo, useRef, useState } = React;
 const sizes = [[1920, 1080], [1280, 720], [1080, 1920]];
 const presets = sizes.map(([width, height], id) => ({ id: String(id), label: `${width}×${height}` }));
-let engine;
+const MIN_ZOOM = .05, MAX_ZOOM = 2;
 const mark = (name) => performance.mark(`uxml-preview:${name}`);
-function readyEngine() {
-  if (engine === undefined) {
-    mark('yoga-start');
-    engine = loadLayoutEngine().then(() => { mark('yoga-ready'); }, error => {
-      engine = undefined;
-      throw error;
-    });
-  }
-  return engine;
-}
-
-function nodesOf(doc, result) {
-  const index = new Map();
-  const visit = (node) => {
-    if (result.elements.has(node.id) && node !== doc.root && node.name.local !== 'UXML') {
-      const name = node.attributes.find(attr => attr.name === 'name')?.value;
-      const classes = node.attributes.find(attr => attr.name === 'class')?.value.trim().split(/\s+/).filter(Boolean) ?? [];
-      const line = uxml.slice(0, node.spans.openTag.start).split('\n').length;
-      const target = node.name.local + (name ? `#${name}` : '');
-      index.set(String(node.id), { id: String(node.id), label:`${target} · L${line}`, target, classes, line });
-    }
-    node.children.forEach(visit);
-  };
-  visit(doc.root);
-  return index;
-}
+// Agent-facing text stays English in every UI language, like the draft labels and diagnostics.
+const SAMPLE_REQUEST = 'Read-only UXML preview sample. Review this element; do not edit packaged files.';
 
 function shadowOf(root) {
   if (root.shadowRoot) return root.shadowRoot;
@@ -51,7 +24,8 @@ function shadowOf(root) {
   return shadow;
 }
 
-function MountedPreview({ t, inputActions, useTabInfo }) {
+/** `files.io(sessionId)` reads and watches that Session's files; see dsh.js. */
+export function MountedPreview({ t, inputActions, useTabInfo, files }) {
   const surface = useRef(null), viewport = useRef(null), active = useRef(null);
   const [preset, setPreset] = useState('0'), [theme, setTheme] = useState('runtime');
   const [scale, setScale] = useState(null), [room, setRoom] = useState({ width:0,height:0 });
@@ -61,8 +35,13 @@ function MountedPreview({ t, inputActions, useTabInfo }) {
   const [status, setStatus] = useState('loading'), [stale, setStale] = useState(false);
   const [nodes, setNodes] = useState([]), [warnings, setWarnings] = useState([]);
   const [hover, setHover] = useState(null), [selected, setSelected] = useState(null);
-  const [feedback, setFeedback] = useState(null), [copyText, setCopyText] = useState('');
+  const [change, setChange] = useState('');
+  const [feedback, setFeedback] = useState(null), [copy, setCopy] = useState(null);
   const tab = useTabInfo().tab;
+  const file = useMemo(() => parseFileAddress(tab.contentId), [tab.contentId]); // null: the built-in sample page
+  const loaded = useRef(null), watching = useRef(null);
+  const latestCopy = useRef(null); // each failed insertion gets a new object, so identity tells requests apart
+  const replaceCopy = (next) => { latestCopy.current = next; setCopy(next); }; // sync, so a pending clipboard write sees it at once
   const [width,height] = sizes[Number(preset)];
   const visibleWidth = drawnSize?.width ?? width, visibleHeight = drawnSize?.height ?? height;
   const fit = Math.max(0.01, Math.min(1, (room.width || 280) / visibleWidth, (room.height || 300) / visibleHeight));
@@ -82,21 +61,54 @@ function MountedPreview({ t, inputActions, useTabInfo }) {
     active.current?.release();
     active.current = null;
   }, []);
+  const chosen = useRef(null); // the last target the user picked; its draft text survives refreshes
+  const choose = useCallback((node) => {
+    setSelected(node);
+    const key = node && `${node.target}\n${node.line}`;
+    if (key === chosen.current) return;
+    chosen.current = key;
+    setChange('');
+    replaceCopy(null);
+    setFeedback(null);
+  }, []);
+  useEffect(() => {
+    if (!file) return;
+    const io = files.io(file.sessionId);
+    let versions = new Map(), timer;
+    // One save often touches several files; coalesce their notices into one reload.
+    const later = () => { clearTimeout(timer); timer = setTimeout(reload, 150); };
+    const roster = createWatchRoster((path, signal, notify) => io.watch(path, versions.get(path), signal, notify), later);
+    // Missing paths stay watched without a version, so a file that appears later refreshes the preview.
+    watching.current = ({ entry, sheets = [], missing = [] }) => {
+      versions = new Map([[entry.path, entry.version], ...sheets.map(sheet => [sheet.path, sheet.version]), ...missing.map(path => [path, undefined])]);
+      try { roster.replace(versions.keys()); } catch (error) { console.error('[dsh-uxml-preview] Watch failed', error); }
+    };
+    return () => { clearTimeout(timer); watching.current = null; roster.dispose(); };
+  }, [file, files, reload]);
   useEffect(() => {
     let cancelled = false;
+    const abort = new AbortController();
+    const signal = AbortSignal.any([abort.signal, tab.signal]);
     if (active.current) active.current.stage.inert = true;
     setStale(Boolean(active.current));
-    setStatus('loading');
-    setSelected(null);
+    setStatus('loading'); // `stale` blocks a request against the old selection until the new paint confirms it
     setHover(null);
-    setFeedback(null);
-    setCopyText('');
     void (async () => {
       const host = surface.current;
       if (!host) throw new Error('Preview surface is not available');
       const shadow = shadowOf(host);
+      mark('yoga-start');
       await readyEngine();
+      mark('yoga-ready');
       if (cancelled || tab.signal.aborted) return;
+      const src = file
+        ? await loadSources(file.path, files.io(file.sessionId), signal).catch((error) => {
+          if (!signal.aborted && !active.current) watching.current?.({ entry:{ path:file.path } }); // retry when the file appears
+          throw error;
+        })
+        : { entry:{ text:uxml, path:'sample.uxml' }, resolve:(url, from) => url === 'sample.uss' && from === null ? uss : null, sheets:[] };
+      if (cancelled || tab.signal.aborted) return;
+      if (file) watching.current?.(src); // before the paint, so a save can recover a failed first paint
       const stage = document.createElement('div');
       stage.className = `stage ${theme}`;
       stage.style.width = `${width}px`;
@@ -106,31 +118,20 @@ function MountedPreview({ t, inputActions, useTabInfo }) {
       paint.className = 'painting';
       stage.append(paint);
       shadow.append(stage);
-      let result;
+      let view;
       let committed = false;
       try {
-        const doc = parse(uxml, undefined, {resolveImport: (url, from) => url === 'sample.uss' && from === null ? uss : null});
-        result = render(doc, paint, { theme, size:{width,height} });
-        const mapping = nodesOf(doc, result);
-        if (![...mapping.values()].some(node => node.target === 'Button#save-button')) throw new Error('Sample button did not render');
-        const msgs = [...new Set([...doc.warnings, ...result.warnings].map(w => w.message))];
-        const pick = (event) => {
-          for (const el of event.composedPath()) {
-            if (el === paint) break;
-            if (!el?.getAttribute) continue;
-            const key = el.getAttribute(NODE_ATTRIBUTE) ?? el.getAttribute(PART_OWNER_ATTRIBUTE);
-            if (mapping.has(key)) return mapping.get(key);
-          }
-          return null;
+        view = renderSource({ source:src.entry.text, entryFile:basename(src.entry.path), resolveImport:src.resolve, theme, size:{width,height} }, paint);
+        const mapping = view.nodes;
+        if (!file && ![...mapping.values()].some(node => node.target === 'Button#save-button')) throw new Error('Sample button did not render');
+        const move = (event) => {
+          const next = hit(event, paint, mapping); // composedPath() is only valid during dispatch
+          setHover(previous => previous?.id === next?.id ? previous : next);
         };
-        const move = (event) => setHover(previous => {
-          const next = pick(event);
-          return previous?.id === next?.id ? previous : next;
-        });
         const leave = () => setHover(null);
         const click = (event) => {
-          const next = pick(event);
-          if (next) { event.preventDefault(); setSelected(next); setCopyText(''); setFeedback(null); }
+          const next = hit(event, paint, mapping);
+          if (next) { event.preventDefault(); choose(next); }
         };
         stage.addEventListener('pointermove', move);
         stage.addEventListener('pointerleave', leave);
@@ -141,49 +142,53 @@ function MountedPreview({ t, inputActions, useTabInfo }) {
         const prev = active.current;
         stage.classList.add('live');
         stage.inert = false;
-        active.current = { stage, result, mapping, overlays, release() { result.dispose(); stage.remove(); } };
+        const rendered = view;
+        active.current = { stage, view, mapping, overlays, release() { try { rendered.dispose(); } finally { stage.remove(); } } };
         committed = true;
-        prev?.release();
+        loaded.current = src;
+        // Keep the selection only when the new paint has the same element; otherwise the user picks again.
+        setSelected(old => old && [...mapping.values()].find(node => node.target === old.target && node.line === old.line) || null);
+        try { prev?.release(); } catch (error) { console.error('[dsh-uxml-preview] Dispose failed', error); }
         setDrawnSize({width,height});
         setNodes([...mapping.values()]);
-        setWarnings(msgs);
+        setWarnings(view.warnings);
         setStale(false);
         setStatus('ready');
-        mark('sample-rendered');
+        mark('rendered');
         if (revision > settledReload.current) {
           settledReload.current = revision;
           setFeedback({ kind:'success', text:t('preview.refreshed') });
         }
       } finally {
-        if (!committed) { result?.dispose(); stage.remove(); }
+        if (!committed) { try { view?.dispose(); } finally { stage.remove(); } }
       }
     })().catch(error => {
       if (cancelled || tab.signal.aborted) return;
-      mark('sample-failed');
+      mark('failed');
       console.error('[dsh-uxml-preview] Render failed', error);
       setStatus('error');
       setStale(Boolean(active.current));
-      setFeedback({kind:'error', text:t(/wasm|webassembly|content security policy|unsafe-eval/i.test(String(error)) ? 'preview.wasmError' : 'preview.renderError')});
+      setFeedback({kind:'error', text:error?.engineInit ? t('preview.wasmError') : error?.sourceRead ? `${t('preview.readError')} ${error.message}` : t('preview.renderError')});
     });
-    return () => { cancelled = true; };
-    // A new theme, preset or explicit refresh changes this render's inputs.
-  }, [width,height,theme,revision,tab.signal]);
+    return () => { cancelled = true; abort.abort(); };
+    // A new file, theme, preset, refresh, or watched save changes this render's inputs.
+  }, [file,files,width,height,theme,revision,tab.signal]);
   useEffect(() => {
     const current = active.current;
     const element = viewport.current;
-    if (!current || !element) return;
+    if (!current || !element || !drawnSize) return;
     const overlays = current.overlays;
     const draw = () => {
       const base = current.stage.getBoundingClientRect();
       const view = element.getBoundingClientRect();
       const local = (rect) => ({ x:(rect.left-base.left)/actual, y:(rect.top-base.top)/actual, w:rect.width/actual, h:rect.height/actual });
-      const target = (node) => node && current.result.elements.get(Number(node.id))?.getBoundingClientRect();
+      const target = (node) => node && current.view.elementOf(node.id)?.getBoundingClientRect();
       const rects = [target(hover),target(selected)];
       rects.forEach((rect,i) => {
         const box = overlays[i]; box.hidden = !rect;
         if (!rect) return;
         const {x,y,w,h} = local(rect);
-        box.style.cssText = `left:${Math.max(0,x)}px;top:${Math.max(0,y)}px;width:${Math.max(0,Math.min(w,width-x)-Math.max(0,-x))}px;height:${Math.max(0,Math.min(h,height-y)-Math.max(0,-y))}px;border-width:${2/actual}px;`;
+        box.style.cssText = `left:${Math.max(0,x)}px;top:${Math.max(0,y)}px;width:${Math.max(0,Math.min(w,drawnSize.width-x)-Math.max(0,-x))}px;height:${Math.max(0,Math.min(h,drawnSize.height-y)-Math.max(0,-y))}px;border-width:${2/actual}px;`;
       });
       const label = overlays[2];
       const rect = rects[0] ?? rects[1];
@@ -203,7 +208,7 @@ function MountedPreview({ t, inputActions, useTabInfo }) {
     draw();
     element.addEventListener('scroll',draw,{passive:true});
     return () => element.removeEventListener('scroll',draw);
-  }, [hover,selected,status,actual,room,width,height]);
+  }, [hover,selected,status,actual,room,drawnSize]);
   useEffect(() => {
     if (!feedback || feedback.kind === 'error') return;
     const timer = setTimeout(() => setFeedback(null), 3000);
@@ -212,50 +217,44 @@ function MountedPreview({ t, inputActions, useTabInfo }) {
   const zoom = (action) => {
     if (action === 'fit') setScale(null);
     else if (action === 'actual') setScale(1);
-    else setScale(Math.max(.05,Math.min(2,actual * (action === 'in' ? 1.25 : .8))));
+    // Never let "zoom out" jump up when the current scale is already below MIN_ZOOM.
+    else setScale(Math.max(Math.min(MIN_ZOOM, actual), Math.min(MAX_ZOOM, actual * (action === 'in' ? 1.25 : .8))));
   };
   const addRequest = () => {
     if (!selected || status !== 'ready' || stale || !tab.visible) return;
-    const request = `\n${t('preview.sampleRequest')}\nTarget: ${selected.target} · sample.uxml:${selected.line}\nUSS classes: ${selected.classes.map(name => `.${name}`).join(', ') || '—'}\nLinked USS: sample.uss\nPreview: ${width} × ${height}, ${theme}\n`;
+    const intent = change.trim();
+    const src = loaded.current;
+    // Host-reported absolute paths: unambiguous for the agent even with several Unity projects open.
+    const linked = file ? src.sheets.map(sheet => sheet.path).join(', ') || '—' : 'sample.uss';
+    const request = `\n${file ? '' : `${SAMPLE_REQUEST}\n`}Target: ${selected.target} · ${src.entry.path}:${selected.line}\nUSS classes: ${selected.classes.map(name => `.${name}`).join(', ') || '—'}\nLinked USS: ${linked}\nPreview: ${width} × ${height}, ${theme}\n${intent ? `Change: ${intent}\n` : ''}`;
     let accepted = false;
     try {
       const span = inputActions?.captureInsertion();
       if (span) accepted = inputActions.insertText(request, { ...span, start:span.end }) === true;
     } catch { /* Preserve the request below. */ }
-    setCopyText(accepted ? '' : request);
+    if (accepted) setChange('');
+    replaceCopy(accepted ? null : { text:request.trim() }); // the leading newline is only for appending to a draft
     setFeedback({kind:accepted ? 'success' : 'error', text:t(accepted ? 'preview.inserted' : 'preview.insertFailed')});
   };
   const copyRequest = async () => {
-    if (!copyText) return;
-    try { await navigator.clipboard.writeText(copyText); setCopyText(''); setFeedback({kind:'success',text:t('preview.copied')}); }
-    catch { setFeedback({kind:'error',text:t('preview.copyFailed')}); }
+    const pending = copy;
+    if (!pending) return;
+    let ok = true;
+    try { await navigator.clipboard.writeText(pending.text); } catch { ok = false; }
+    if (latestCopy.current !== pending) return; // a late completion must not touch a newer request
+    if (ok) replaceCopy(null);
+    setFeedback({kind:ok ? 'success' : 'error', text:t(ok ? 'preview.copied' : 'preview.copyFailed')});
   };
   const selectFromList = (id) => {
     const current = active.current;
     if (!current || status !== 'ready' || stale) return;
-    setSelected(current.mapping.get(String(id)) ?? null);
-    setCopyText('');
-    setFeedback(null);
+    choose(current.mapping.get(String(id)) ?? null);
     const v = viewport.current;
-    const box = current.result.elements.get(Number(id))?.getBoundingClientRect();
+    const box = current.view.elementOf(id)?.getBoundingClientRect();
     if (!v || !box) return;
     const view = v.getBoundingClientRect();
     const reveal = (start,end,min,size) => start < min || end - start > size ? start-min : Math.max(0,end-min-size);
     v.scrollBy({ left:reveal(box.left,box.right,view.left,v.clientWidth), top:reveal(box.top,box.bottom,view.top,v.clientHeight) });
   };
-  return <PreviewPane {...{t,surfaceRef:surface,viewportRef:viewport,width:visibleWidth,height:visibleHeight,scale:actual,preset,presets,theme,setPreset,setTheme,zoom,status,stale,reload,hover,selected,nodes,warnings,select:selectFromList,feedback,addRequest,copyRequest,canCopy:!!copyText,copyText}} />;
-}
-
-function GuideIcon({size=18}) {
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 36 36"><path fill="#537aaa" fillRule="evenodd" d="M8 7h20v22H8zm2 2v18h16V9z"/><path fill="#5a9d8a" d="M12 12h12v3H12zm0 6h5v6h-5zm7 0h5v6h-5z"/></svg>;
-}
-
-mark('factory');
-export const inject = ['slots','sidebarRightTabs','locale'];
-export function apply(ctx) {
-  mark('client-apply');
-  ctx.effect(() => ctx.locale.register(ns,{en:en.ui,ko:ko.ui,zh:zh.ui}));
-  const t = ctx.locale.bind(ns);
-  ctx.effect(() => ctx.sidebarRightTabs.register({ id, kind, title:()=>t('preview.title'), guide:[{id:'sample',order:90,title:()=>t('preview.title'),description:()=>t('preview.guide'),icon:GuideIcon}] }));
-  ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({ name:'sidebar.right.pane.tab', key:id, locale:ns },MountedPreview)));
+  return <PreviewPane {...{t,surfaceRef:surface,viewportRef:viewport,width:visibleWidth,height:visibleHeight,scale:actual,fitted:scale === null,preset,presets,theme,setPreset,setTheme,zoom,status,stale,reload,hover,selected,change,setChange,nodes,warnings,select:selectFromList,feedback,addRequest,copyRequest,canCopy:!!copy,copyText:copy?.text ?? ''}} />;
 }
