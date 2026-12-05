@@ -268,7 +268,7 @@ Proposed manifest excerpt, not a complete package:
 }
 ```
 
-Add the Client activation dependencies, the bundle patch, built Host and Client files, localized metadata, icon, and license notices to the package. Use no install-time build script. Document exact installation with `dsh-uxml-preview@0.1.0` in **Plugins → Add plugin**.
+Add the Client activation dependencies, the bundle patch, built Host and Client files, localized metadata, icon, and license notices to the package. Pre-release versions use `0.1.0-step.x`. Run `npm run build` to create `lib/`. npm publication is deferred.
 
 Do not assume a market installer selects a version for the host. Better Sidebar's guide warns that its market installer uses npm `latest`. Publish a newer-host test build with a distinct prerelease version and a non-`latest` dist-tag. Keep the 0.2.2 artifact available for rollback. If one package artifact cannot support both lines, keep each artifact's own `engines.dsh` range and list exact install versions. Move `latest` only as a release decision. Test both catalog and pinned installs. The DSH Discover index is separate and can describe exact npm versions. A compatible package is not automatically listed. See [D6], [D8], and [R2].
 

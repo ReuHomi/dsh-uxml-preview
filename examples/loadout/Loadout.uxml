@@ -1,0 +1,141 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Style src="Loadout.uss" />
+  <ui:VisualElement name="loadout-screen" class="screen">
+    <ui:VisualElement class="deco deco--a" />
+    <ui:VisualElement class="deco deco--b" />
+
+    <ui:VisualElement class="topbar">
+      <ui:VisualElement class="brand">
+        <ui:VisualElement class="brand__mark"><ui:VisualElement class="brand__core" /></ui:VisualElement>
+        <ui:Label text="VANGUARD" class="brand__name" />
+      </ui:VisualElement>
+      <ui:VisualElement name="tabs" class="tabs">
+        <ui:Button name="tab-loadout" text="LOADOUT" class="tab tab--active" />
+        <ui:Button name="tab-skills" text="SKILLS" class="tab" />
+        <ui:Button name="tab-codex" text="CODEX" class="tab" />
+        <ui:Button name="tab-map" text="WORLD MAP" class="tab" />
+      </ui:VisualElement>
+      <ui:VisualElement class="spacer" />
+      <ui:VisualElement class="chip">
+        <ui:VisualElement class="chip__dot chip__dot--gold" />
+        <ui:Label name="gold-amount" text="12,480" class="chip__value" />
+      </ui:VisualElement>
+      <ui:VisualElement class="chip">
+        <ui:VisualElement class="chip__dot chip__dot--shard" />
+        <ui:Label name="shard-amount" text="320" class="chip__value" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+
+    <ui:VisualElement class="body">
+      <ui:VisualElement name="hero-panel" class="panel hero">
+        <ui:Label text="STORMWARDEN" class="eyebrow" />
+        <ui:Label name="hero-name" text="Kaelen Ashford" class="hero__name" />
+        <ui:VisualElement class="hero__level-row">
+          <ui:Label name="hero-level" text="LV 42" class="badge" />
+          <ui:Label text="Season of Embers" class="muted" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="vital">
+          <ui:VisualElement class="vital__head"><ui:Label text="HEALTH" class="vital__label" /><ui:Label name="hp-text" text="8,920 / 10,400" class="vital__value" /></ui:VisualElement>
+          <ui:VisualElement class="bar"><ui:VisualElement name="hp-fill" class="bar__fill bar__fill--hp" /></ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="vital">
+          <ui:VisualElement class="vital__head"><ui:Label text="FOCUS" class="vital__label" /><ui:Label name="focus-text" text="310 / 500" class="vital__value" /></ui:VisualElement>
+          <ui:VisualElement class="bar"><ui:VisualElement name="focus-fill" class="bar__fill bar__fill--focus" /></ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="vital">
+          <ui:VisualElement class="vital__head"><ui:Label text="EXPERIENCE" class="vital__label" /><ui:Label name="xp-text" text="78%" class="vital__value" /></ui:VisualElement>
+          <ui:VisualElement class="bar bar--thin"><ui:VisualElement name="xp-fill" class="bar__fill bar__fill--xp" /></ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="divider" />
+        <ui:VisualElement class="stats">
+          <ui:VisualElement class="stat"><ui:Label text="Power" class="stat__name" /><ui:Label name="stat-power" text="1,284" class="stat__value" /></ui:VisualElement>
+          <ui:VisualElement class="stat"><ui:Label text="Armor" class="stat__name" /><ui:Label name="stat-armor" text="862" class="stat__value" /></ui:VisualElement>
+          <ui:VisualElement class="stat"><ui:Label text="Critical" class="stat__name" /><ui:Label name="stat-crit" text="24.5%" class="stat__value stat__value--up" /></ui:VisualElement>
+          <ui:VisualElement class="stat"><ui:Label text="Haste" class="stat__name" /><ui:Label name="stat-haste" text="12.0%" class="stat__value" /></ui:VisualElement>
+          <ui:VisualElement class="stat"><ui:Label text="Resolve" class="stat__name" /><ui:Label name="stat-resolve" text="340" class="stat__value" /></ui:VisualElement>
+          <ui:VisualElement class="stat"><ui:Label text="Move speed" class="stat__name" /><ui:Label name="stat-speed" text="105%" class="stat__value" /></ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="spacer" />
+        <ui:VisualElement name="set-bonus" class="set">
+          <ui:VisualElement class="set__head">
+            <ui:Label text="Tempest Regalia" class="set__name" />
+            <ui:Label name="set-count" text="3 / 4" class="set__count" />
+          </ui:VisualElement>
+          <ui:VisualElement class="pips">
+            <ui:VisualElement class="pip pip--on" /><ui:VisualElement class="pip pip--on" /><ui:VisualElement class="pip pip--on" /><ui:VisualElement class="pip" />
+          </ui:VisualElement>
+          <ui:Label text="(4) Lightning strikes chain one additional time." class="set__bonus" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:VisualElement name="equipment" class="equipment">
+        <ui:VisualElement class="emblem">
+          <ui:VisualElement class="ring ring--outer" />
+          <ui:VisualElement class="ring ring--inner" />
+          <ui:VisualElement class="emblem__diamond"><ui:VisualElement class="emblem__core" /></ui:VisualElement>
+          <ui:Label name="gear-score" text="540" class="emblem__score" />
+          <ui:Label text="GEAR SCORE" class="emblem__caption" />
+        </ui:VisualElement>
+        <ui:VisualElement class="slots">
+          <ui:VisualElement class="slot slot--legendary slot--selected"><ui:VisualElement class="icon icon--blade" /><ui:Label text="WEAPON" class="slot__label" /></ui:VisualElement>
+          <ui:VisualElement class="slot slot--epic"><ui:VisualElement class="icon icon--helm" /><ui:Label text="HEAD" class="slot__label" /></ui:VisualElement>
+          <ui:VisualElement class="slot slot--rare"><ui:VisualElement class="icon icon--shield" /><ui:Label text="CHEST" class="slot__label" /></ui:VisualElement>
+          <ui:VisualElement class="slot slot--epic"><ui:VisualElement class="icon icon--gem" /><ui:Label text="RELIC" class="slot__label" /></ui:VisualElement>
+          <ui:VisualElement class="slot slot--uncommon"><ui:VisualElement class="icon icon--orb" /><ui:Label text="CHARM" class="slot__label" /></ui:VisualElement>
+          <ui:VisualElement class="slot slot--empty"><ui:Label text="+" class="slot__plus" /><ui:Label text="BOOTS" class="slot__label" /></ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:VisualElement name="inventory-panel" class="panel inventory">
+        <ui:VisualElement class="panel__head">
+          <ui:Label text="INVENTORY" class="panel__title" />
+          <ui:Label name="inventory-count" text="18 / 40" class="muted" />
+        </ui:VisualElement>
+        <ui:VisualElement name="inventory-grid" class="grid">
+          <ui:VisualElement class="cell slot--legendary cell--selected"><ui:VisualElement class="icon icon--blade" /></ui:VisualElement>
+          <ui:VisualElement class="cell slot--epic"><ui:VisualElement class="icon icon--gem" /></ui:VisualElement>
+          <ui:VisualElement class="cell slot--rare"><ui:VisualElement class="icon icon--orb" /><ui:Label text="x3" class="cell__qty" /></ui:VisualElement>
+          <ui:VisualElement class="cell slot--rare"><ui:VisualElement class="icon icon--shield" /></ui:VisualElement>
+          <ui:VisualElement class="cell slot--uncommon"><ui:VisualElement class="icon icon--orb" /><ui:Label text="x12" class="cell__qty" /></ui:VisualElement>
+          <ui:VisualElement class="cell slot--uncommon"><ui:VisualElement class="icon icon--helm" /></ui:VisualElement>
+          <ui:VisualElement class="cell slot--common"><ui:VisualElement class="icon icon--gem" /><ui:Label text="x40" class="cell__qty" /></ui:VisualElement>
+          <ui:VisualElement class="cell slot--epic"><ui:VisualElement class="icon icon--blade" /></ui:VisualElement>
+          <ui:VisualElement class="cell slot--common"><ui:VisualElement class="icon icon--shield" /></ui:VisualElement>
+          <ui:VisualElement class="cell slot--rare"><ui:VisualElement class="icon icon--gem" /></ui:VisualElement>
+          <ui:VisualElement class="cell slot--common"><ui:VisualElement class="icon icon--orb" /><ui:Label text="x7" class="cell__qty" /></ui:VisualElement>
+          <ui:VisualElement class="cell slot--uncommon"><ui:VisualElement class="icon icon--blade" /></ui:VisualElement>
+          <ui:VisualElement class="cell cell--empty" />
+          <ui:VisualElement class="cell cell--empty" />
+          <ui:VisualElement class="cell cell--empty" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="item-card" class="card">
+          <ui:VisualElement class="card__stripe" />
+          <ui:Label text="LEGENDARY" class="card__rarity" />
+          <ui:Label name="item-name" text="Stormcaller's Edge" class="card__name" />
+          <ui:Label text="Two-handed sword  ·  Item level 540" class="muted" />
+          <ui:VisualElement class="divider" />
+          <ui:Label text="+412 Power" class="line line--up" />
+          <ui:Label text="+8.0% Critical chance" class="line line--up" />
+          <ui:Label text="-3% Move speed" class="line line--down" />
+          <ui:Label text="Every third strike calls a bolt that arcs to two nearby foes." class="card__flavor" />
+          <ui:VisualElement class="actions">
+            <ui:Button name="equip-button" text="EQUIP" class="btn btn--primary" />
+            <ui:Button name="compare-button" text="COMPARE" class="btn" />
+            <ui:Button name="salvage-button" text="SALVAGE" class="btn btn--ghost" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+
+    <ui:VisualElement class="footer">
+      <ui:VisualElement class="hint"><ui:Label text="E" class="key" /><ui:Label text="Equip" class="hint__text" /></ui:VisualElement>
+      <ui:VisualElement class="hint"><ui:Label text="C" class="key" /><ui:Label text="Compare" class="hint__text" /></ui:VisualElement>
+      <ui:VisualElement class="hint"><ui:Label text="X" class="key" /><ui:Label text="Salvage" class="hint__text" /></ui:VisualElement>
+      <ui:VisualElement class="spacer" />
+      <ui:VisualElement class="hint"><ui:Label text="ESC" class="key" /><ui:Label text="Back" class="hint__text" /></ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

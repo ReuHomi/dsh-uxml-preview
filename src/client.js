@@ -2,12 +2,12 @@ import React from 'react';
 import { readyEngine, renderSource, hit } from './engine.js';
 import { PreviewPane } from './pane.js';
 import { loadSources } from './sources.js';
-import { parseFileAddress, basename } from './address.js';
+import { basename } from './address.js';
 import { createWatchRoster } from './watch-roster.js';
 import uxml from './sample.uxml';
 import uss from './sample.uss';
 
-const { useCallback, useEffect, useMemo, useRef, useState } = React;
+const { useCallback, useEffect, useRef, useState } = React;
 const sizes = [[1920, 1080], [1280, 720], [1080, 1920]];
 const presets = sizes.map(([width, height], id) => ({ id: String(id), label: `${width}×${height}` }));
 const MIN_ZOOM = .05, MAX_ZOOM = 2;
@@ -24,8 +24,7 @@ function shadowOf(root) {
   return shadow;
 }
 
-/** `files.io(sessionId)` reads and watches that Session's files; see dsh.js. */
-export function MountedPreview({ t, inputActions, useTabInfo, files }) {
+export function MountedPreview({ file, io, signal: closeSignal, visible, bindRefresh, appendDraft, t }) {
   const surface = useRef(null), viewport = useRef(null), active = useRef(null);
   const [preset, setPreset] = useState('0'), [theme, setTheme] = useState('runtime');
   const [scale, setScale] = useState(null), [room, setRoom] = useState({ width:0,height:0 });
@@ -37,8 +36,6 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
   const [hover, setHover] = useState(null), [selected, setSelected] = useState(null);
   const [change, setChange] = useState('');
   const [feedback, setFeedback] = useState(null), [copy, setCopy] = useState(null);
-  const tab = useTabInfo().tab;
-  const file = useMemo(() => parseFileAddress(tab.contentId), [tab.contentId]); // null: the built-in sample page
   const loaded = useRef(null), watching = useRef(null);
   const latestCopy = useRef(null); // each failed insertion gets a new object, so identity tells requests apart
   const replaceCopy = (next) => { latestCopy.current = next; setCopy(next); }; // sync, so a pending clipboard write sees it at once
@@ -47,7 +44,7 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
   const fit = Math.max(0.01, Math.min(1, (room.width || 280) / visibleWidth, (room.height || 300) / visibleHeight));
   const actual = scale ?? fit;
   const reload = useCallback(() => bump(x => x + 1), []);
-  useEffect(() => tab.actions.bindCommands({ refresh: reload }), [tab.actions, reload]);
+  useEffect(() => bindRefresh(reload), [bindRefresh, reload]);
   useEffect(() => {
     const element = viewport.current;
     if (!element) return;
@@ -73,7 +70,6 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
   }, []);
   useEffect(() => {
     if (!file) return;
-    const io = files.io(file.sessionId);
     let versions = new Map(), timer;
     // One save often touches several files; coalesce their notices into one reload.
     const later = () => { clearTimeout(timer); timer = setTimeout(reload, 150); };
@@ -84,11 +80,11 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
       try { roster.replace(versions.keys()); } catch (error) { console.error('[dsh-uxml-preview] Watch failed', error); }
     };
     return () => { clearTimeout(timer); watching.current = null; roster.dispose(); };
-  }, [file, files, reload]);
+  }, [file, io, reload]);
   useEffect(() => {
     let cancelled = false;
     const abort = new AbortController();
-    const signal = AbortSignal.any([abort.signal, tab.signal]);
+    const signal = AbortSignal.any([abort.signal, closeSignal]);
     if (active.current) active.current.stage.inert = true;
     setStale(Boolean(active.current));
     setStatus('loading'); // `stale` blocks a request against the old selection until the new paint confirms it
@@ -100,14 +96,14 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
       mark('yoga-start');
       await readyEngine();
       mark('yoga-ready');
-      if (cancelled || tab.signal.aborted) return;
+      if (cancelled || closeSignal.aborted) return;
       const src = file
-        ? await loadSources(file.path, files.io(file.sessionId), signal).catch((error) => {
+        ? await loadSources(file.path, io, signal).catch((error) => {
           if (!signal.aborted && !active.current) watching.current?.({ entry:{ path:file.path } }); // retry when the file appears
           throw error;
         })
         : { entry:{ text:uxml, path:'sample.uxml' }, resolve:(url, from) => url === 'sample.uss' && from === null ? uss : null, sheets:[] };
-      if (cancelled || tab.signal.aborted) return;
+      if (cancelled || closeSignal.aborted) return;
       if (file) watching.current?.(src); // before the paint, so a save can recover a failed first paint
       const stage = document.createElement('div');
       stage.className = `stage ${theme}`;
@@ -163,7 +159,7 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
         if (!committed) { try { view?.dispose(); } finally { stage.remove(); } }
       }
     })().catch(error => {
-      if (cancelled || tab.signal.aborted) return;
+      if (cancelled || closeSignal.aborted) return;
       mark('failed');
       console.error('[dsh-uxml-preview] Render failed', error);
       setStatus('error');
@@ -172,7 +168,7 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
     });
     return () => { cancelled = true; abort.abort(); };
     // A new file, theme, preset, refresh, or watched save changes this render's inputs.
-  }, [file,files,width,height,theme,revision,tab.signal]);
+  }, [file,io,width,height,theme,revision,closeSignal]);
   useEffect(() => {
     const current = active.current;
     const element = viewport.current;
@@ -221,7 +217,7 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
     else setScale(Math.max(Math.min(MIN_ZOOM, actual), Math.min(MAX_ZOOM, actual * (action === 'in' ? 1.25 : .8))));
   };
   const addRequest = () => {
-    if (!selected || status !== 'ready' || stale || !tab.visible) return;
+    if (!selected || status !== 'ready' || stale || !visible) return;
     const intent = change.trim();
     const src = loaded.current;
     // Host-reported absolute paths: unambiguous for the agent even with several Unity projects open.
@@ -229,8 +225,7 @@ export function MountedPreview({ t, inputActions, useTabInfo, files }) {
     const request = `\n${file ? '' : `${SAMPLE_REQUEST}\n`}Target: ${selected.target} · ${src.entry.path}:${selected.line}\nUSS classes: ${selected.classes.map(name => `.${name}`).join(', ') || '—'}\nLinked USS: ${linked}\nPreview: ${width} × ${height}, ${theme}\n${intent ? `Change: ${intent}\n` : ''}`;
     let accepted = false;
     try {
-      const span = inputActions?.captureInsertion();
-      if (span) accepted = inputActions.insertText(request, { ...span, start:span.end }) === true;
+      accepted = appendDraft(request) === true;
     } catch { /* Preserve the request below. */ }
     if (accepted) setChange('');
     replaceCopy(accepted ? null : { text:request.trim() }); // the leading newline is only for appending to a draft

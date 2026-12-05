@@ -124,18 +124,32 @@ test('a repeated Style link uses one read and stays resolved', async () => {
     { reads: 1, sheets: 1, unresolved: 0 });
 });
 
-test('a missing sheet is watched at the path the Host reports', async () => {
-  const fromHost = '/workspace/Game/Assets/UI/Common.uss';
+test('loadSources rechecks an unverified Unity root, then reuses the verified root', async () => {
+  const marker = '/workspace/Game/ProjectSettings/ProjectVersion.txt';
+  const files = { [entry1]: uxml1('') };
+  const io = fakeIo(files);
+  const probes = [];
+  io.exists = async (path) => { probes.push(path); return path in files; };
+  assert.equal((await loadSources(entry1, io)).unityRoot, null);
+  files[marker] = '';
+  assert.equal((await loadSources(entry1, io)).unityRoot, '/workspace/Game/');
+  assert.deepEqual(probes, [marker, marker]);
+  assert.equal((await loadSources(entry1, io)).unityRoot, '/workspace/Game/');
+  assert.deepEqual(probes, [marker, marker], 'the cached load does not probe again');
+});
+
+test('a missing sheet is watched at the normalized path reported by IO', async () => {
+  const fromHost = '/workspace/Game/Assets/Resolved/Common.uss';
   const source = uxml1('<Style src="Styles//../Common.uss" />');
   const loaded = await loadSources(entry1, {
     async read(path) {
       if (path === entry1) return { path, text: source, version: 'v1' };
-      throw Object.assign(new Error('not found'), { code: 'workspace-file/not-found', details: { path: fromHost } });
+      throw Object.assign(new Error('not found'), { missingPath: fromHost });
     },
     async exists() { return false; },
   });
   assert.deepEqual(loaded.missing, [fromHost]);
-  assert.equal(expectedPath({ path: 'Styles//../Common.uss', baseFile: entry1 }), fromHost, 'the guess collapses empty segments too');
+  assert.equal(expectedPath({ path: 'Styles//../Common.uss', baseFile: entry1 }), '/workspace/Game/Assets/UI/Common.uss', 'the fallback collapses empty segments');
 });
 
 test('sheet reads ask for confinement; a refused or outside sheet is neither applied nor watched', async () => {

@@ -12,6 +12,10 @@ change request for it to the chat draft.
 
 > **Status:** pre-release (`0.1.0-step.x`). It is not published to npm yet.
 
+![Loadout preview with an element selected](docs/images/preview-loadout.png)
+
+The image shows `examples/loadout/Loadout.uxml`, a 1920×1080 game loadout screen, in the preview pane with an element selected.
+
 ## Requirements
 
 - DSH `>=0.2.2-rc.5 <0.2.3-0` (desktop or web client)
@@ -54,7 +58,8 @@ The preview panel lets you:
   features that Unity draws differently.
 
 If you open the preview tab without a file, it lists the `.uxml` files in the
-workspace. Choose one to preview it, or open the built-in sample.
+workspace. Choose one to preview it, or open the built-in sample. To try a
+full game screen, open `examples/loadout/Loadout.uxml` from this repository.
 
 ## What it reads
 
