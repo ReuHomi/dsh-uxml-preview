@@ -3,8 +3,8 @@
 import { loadLayoutEngine, parse, render, NODE_ATTRIBUTE, PART_OWNER_ATTRIBUTE } from 'uxml-preview';
 
 let ready;
-export function readyEngine() {
-  ready ??= loadLayoutEngine().catch((error) => {
+export function readyEngine(load = loadLayoutEngine) {
+  ready ??= load().catch((error) => {
     ready = undefined; // let Reload retry; a CSP block fails again with the same error
     throw Object.assign(error instanceof Error ? error : new Error(String(error)), { engineInit: true });
   });
@@ -39,7 +39,7 @@ export function indexNodes(doc, rendered) {
       const classes = attr('class')?.trim().split(/\s+/).filter(Boolean) ?? [];
       const line = lineAt(starts, node.spans.openTag.start);
       const target = node.name.local + (name ? `#${name}` : '');
-      index.set(String(node.id), { id: String(node.id), nodeId: node.id, label: `${target} · L${line}`, target, classes, line, depth });
+      index.set(String(node.id), { id: String(node.id), label: `${target} · L${line}`, target, classes, line, depth });
     }
     for (const child of node.children) visit(child, shown ? depth + 1 : depth);
   };

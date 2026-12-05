@@ -2,8 +2,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadLayoutEngine, parse } from 'uxml-preview';
-import { lineStarts, lineAt, indexNodes, normalizeWarnings } from '../src/engine.js';
+import { readyEngine, lineStarts, lineAt, indexNodes, normalizeWarnings } from '../src/engine.js';
 const contents = file => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+
+test('readyEngine annotates a failed load and retries with the real loader', async () => {
+  const failure = new Error('layout unavailable');
+  const rejected = readyEngine(() => Promise.reject(failure));
+  await assert.rejects(rejected, { message: 'layout unavailable', engineInit: true });
+  const retry = readyEngine();
+  assert.notEqual(retry, rejected);
+  assert.equal(readyEngine(), retry);
+  await retry;
+});
 
 test('lineAt matches a naive newline count at every offset', () => {
   const text = 'a\nbc\n\nd\r\ne';
@@ -23,8 +33,10 @@ test('indexNodes keeps document order, lines, classes and depth', async () => {
   ]);
   assert.deepEqual(nodes.at(-1).classes, ['primary-action']);
   // An unrendered parent does not add indentation.
-  const card = nodes[1].nodeId;
-  const without = [...indexNodes(doc, { has: id => id !== card && id !== styleTag }).values()];
+  const card = nodes[1].id;
+  assert.equal(typeof card, 'string');
+  assert.equal('nodeId' in nodes[1], false);
+  const without = [...indexNodes(doc, { has: id => String(id) !== card && id !== styleTag }).values()];
   assert.equal(without.find(n => n.target === 'Label#title').depth, 1);
 });
 

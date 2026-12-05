@@ -25,6 +25,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
+    "pretest": "npm run build",
     "test": "node --test test/*.test.mjs"
   },
   "dsh": {
@@ -48,6 +49,7 @@
   },
   "devDependencies": {
     "esbuild": "0.25.12",
+    "happy-dom": "21.0.4",
     "uxml-preview": "0.8.0"
   }
 }

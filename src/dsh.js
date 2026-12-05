@@ -26,7 +26,10 @@ function sessionIo(ctx, sessionId) {
       // Ask for one byte past the cap so an oversized file is refused without transferring it.
       const range = { length: MAX_FILE_BYTES + 1 };
       const result = await remote.readBytes(sessionId, path, baseFile ? { baseFile, range } : { range }, signal);
-      if (!result.ok) throw readFailure(result.error.message, { code: result.error.code, details: result.error.details });
+      if (!result.ok) {
+        const missingPath = result.error.details?.path;
+        throw readFailure(result.error.message, { missingPath: typeof missingPath === 'string' ? slash(missingPath) : undefined });
+      }
       const { data, absolutePath, version, eof } = result.value;
       // readBytes follows the Session's read authority, outside the workspace too; an automatic sheet must not.
       // shortcut: checked after the read, not bound to it; the bytes stay in this tab. Bind it when DSH offers a confined read.
@@ -94,7 +97,15 @@ export function apply(ctx) {
   const Body = (props) => {
     const tab = props.useTabInfo().tab;
     const [sample, setSample] = React.useState(false);
-    if (sample || parseFileAddress(tab.contentId)) return <MountedPreview {...props} files={files} />;
+    const file = React.useMemo(() => parseFileAddress(tab.contentId), [tab.contentId]);
+    const actions = tab.actions;
+    const bindRefresh = React.useCallback((refresh) => actions.bindCommands({ refresh }), [actions]);
+    const appendDraft = (text) => {
+      const span = props.inputActions?.captureInsertion();
+      return !!span && props.inputActions.insertText(text, { ...span, start: span.end }) === true;
+    };
+    if (sample || file) return <MountedPreview file={file} io={file ? files.io(file.sessionId) : null}
+      signal={tab.signal} visible={tab.visible} bindRefresh={bindRefresh} appendDraft={appendDraft} t={props.t} />;
     return <FilePicker t={props.t} io={files.io(props.sessionId)} onSample={() => setSample(true)}
       onOpen={(path) => {
         // The root open acts on the mounted session; skip it if the user switched sessions or closed the tab during the stat.

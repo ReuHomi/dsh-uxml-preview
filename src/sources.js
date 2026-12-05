@@ -3,6 +3,7 @@
 import { pendingImports } from './engine.js';
 
 export const MAX_SHEETS = 8; // USS reads per load, failed ones included
+const unityRoots = new WeakMap(); // io -> resolved entry path -> verified root
 
 /**
  * Where a `<Style src>` / `@import` reference points, or null when the preview must not read it.
@@ -41,13 +42,20 @@ export function unityRootCandidates(path) {
  * @param io `{ read(path, baseFile, signal, confine) -> { text, path, version }, exists(path, signal) -> boolean,
  *   inWorkspace?(path, signal) -> boolean }`. With `confine`, `read` refuses a file outside the workspace
  *   with an error carrying `refused: true`; such a sheet is neither applied nor watched.
+ *   Read errors may carry a forward-slashed `missingPath` for watching.
  * @returns `{ entry, resolve(url, from), sheets: [{ url, path, version }], missing: [path], unityRoot }`
  */
 export async function loadSources(entryPath, io, signal) {
   const entry = await io.read(entryPath, undefined, signal);
-  let unityRoot = null;
-  for (const root of unityRootCandidates(entry.path)) {
-    if (await io.exists(`${root}ProjectSettings/ProjectVersion.txt`, signal)) { unityRoot = root; break; }
+  let roots = unityRoots.get(io);
+  if (!roots) unityRoots.set(io, roots = new Map());
+  let unityRoot = roots.get(entry.path) ?? null;
+  if (unityRoot === null) {
+    for (const root of unityRootCandidates(entry.path)) {
+      if (!await io.exists(`${root}ProjectSettings/ProjectVersion.txt`, signal)) continue;
+      roots.set(entry.path, unityRoot = root);
+      break;
+    }
   }
   const key = (url, from) => `${from ?? ''}\0${url}`;
   const results = new Map(); // key -> file | null (refused or unreadable; the engine reports it unresolved)
@@ -73,7 +81,7 @@ export async function loadSources(entryPath, io, signal) {
         } catch (error) {
           if (signal?.aborted) throw error;
           // Watch where the Host looked, so a file that appears there refreshes the preview.
-          const path = error?.refused ? null : error?.details?.path?.replace(/\\/g, '/') ?? expectedPath(target);
+          const path = error?.refused ? null : error?.missingPath ?? expectedPath(target);
           if (path && (!io.inWorkspace || await io.inWorkspace(path, signal))) missing.push(path);
         }
       }
