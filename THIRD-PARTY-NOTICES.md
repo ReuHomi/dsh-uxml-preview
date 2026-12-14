@@ -113,6 +113,7 @@ by this project's Apache-2.0 license where noted.
 - `examples/loadout/icons/whale-mark.svg`: the whale from the DeepSeek logo. It is a trademark of
   its owner, used here only as sample artwork, and **not** licensed under Apache-2.0.
 - `examples/loadout/whale.svg`, `examples/loadout/news.svg` and the screenshots in `docs/images/`:
-  a fan character created by ReuHomi, Copyright 2026 ReuHomi.
+  illustrations of a meme fan character, included as sample artwork. This project claims no
+  copyright in the character or its design.
 - The other example files (UXML, USS, `terrain.svg`, `rings.svg` and the icons other than
   `whale-mark.svg`) are original to this project and fall under its Apache-2.0 license.
