@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-15
 
 - **Fonts.** `-unity-font` and `-unity-font-definition` pointing at a `.ttf` or `.otf` file in
   the workspace are loaded with the browser's `FontFace` and used for drawing and measuring.
