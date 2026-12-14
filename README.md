@@ -111,4 +111,6 @@ full game screen, open `examples/loadout/Loadout.uxml` from this repository.
 `yoga-layout` (MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Unity and UI Toolkit are trademarks of Unity Technologies. This project is not
-affiliated with or endorsed by Unity Technologies or DeepSeek.
+affiliated with or endorsed by Unity Technologies or DeepSeek. The DeepSeek name and whale logo
+are trademarks of their owner; the example uses the whale only as sample artwork. Fonts and art in
+`examples/loadout` have their own terms; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -111,4 +111,5 @@ npm pack
 
 Unity と UI Toolkit は Unity Technologies の商標です。このプロジェクトは Unity
 Technologies および DeepSeek とは無関係であり、両社の承認を受けたものでは
-ありません。
+ありません。DeepSeek の名称とクジラのロゴはその所有者の商標であり、例ではクジラをサンプル画像としてのみ
+使っています。`examples/loadout` のフォントと画像には個別の条件があります。[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) を参照してください。

@@ -102,4 +102,5 @@ DSH 窗口。
 `yoga-layout`（MIT）。请参阅 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
 
 Unity 和 UI Toolkit 是 Unity Technologies 的商标。本项目与 Unity Technologies
-及 DeepSeek 无关，也未获得其认可。
+及 DeepSeek 无关，也未获得其认可。DeepSeek 名称和鲸鱼标志是其所有者的商标，示例仅将鲸鱼用作样例图片。
+`examples/loadout` 中的字体和图片另有条款，见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
