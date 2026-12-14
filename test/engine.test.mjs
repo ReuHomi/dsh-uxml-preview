@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadLayoutEngine, parse } from 'uxml-preview';
-import { readyEngine, lineStarts, lineAt, indexNodes, normalizeWarnings } from '../src/engine.js';
+import { readyEngine, lineStarts, lineAt, indexNodes, normalizeWarnings, unresolvedAssets, svgAsset } from '../src/engine.js';
 const contents = file => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
 
 test('readyEngine annotates a failed load and retries with the real loader', async () => {
@@ -53,4 +53,16 @@ test('normalizeWarnings keeps kind and USS file:line, and dedupes exact repeats 
   // A warning from another UXML gets its file name, not a line counted in the entry file.
   const [foreign] = normalizeWarnings([[doc, [{ kind: 'malformed', message: 'm', sourceDocument: 'other.uxml', at: { in: 'uxml', span: { start: 40, end: 41 } } }]]], 'x.uxml');
   assert.deepEqual([foreign.file, foreign.line], ['other.uxml', null]);
+});
+
+test('unresolvedAssets lists each placeholder image once, as written', () => {
+  const w = (path, form) => ({ kind: 'asset-unresolved', message: 'm', subject: { kind: 'asset', path, form } });
+  assert.deepEqual(unresolvedAssets([w('a.png', 'url'), { kind: 'malformed', message: 'x' }, w('a.png', 'url'), w('a', 'resource')]),
+    [{ path: 'a.png', form: 'url' }, { path: 'a', form: 'resource' }]);
+});
+
+test('svgAsset drops design-tool rendering hints and still refuses scripts', () => {
+  const hinted = '<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" text-rendering=\'geometricPrecision\' image-rendering="optimizeQuality" viewBox="0 0 10 10"><path fill="#4D6BFE" d="M0 0h10v10H0z"/></svg>';
+  assert.equal(svgAsset(hinted).ok, true);
+  assert.equal(svgAsset('<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><script>alert(1)</script></svg>').ok, false);
 });

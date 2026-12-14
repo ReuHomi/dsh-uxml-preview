@@ -1,6 +1,12 @@
 // The only module that touches the uxml-preview API. An engine upgrade should
 // change this file and test/engine.test.mjs, not the React pane.
 import { loadLayoutEngine, parse, render, NODE_ATTRIBUTE, PART_OWNER_ATTRIBUTE } from 'uxml-preview';
+import { prepareSvg } from 'uxml-preview/svg';
+
+/** SVG text → the engine's checked image (scripts and external references are refused upstream). */
+// shortcut: uxml-preview 0.9.0 refuses the rendering hints design tools export (`shape-rendering` and kin);
+// they change no geometry, so drop them first. Remove once prepareSvg ignores them upstream.
+export const svgAsset = (text) => prepareSvg(text.replace(/\s(?:shape|text|image|color)-rendering\s*=\s*("[^"]*"|'[^']*')/g, ''));
 
 let ready;
 export function readyEngine(load = loadLayoutEngine) {
@@ -88,14 +94,25 @@ export function pendingImports(source, known) {
   return missing;
 }
 
+/** `{ path, form }` image references the render drew as placeholders, once each, as written. */
+export function unresolvedAssets(warnings) {
+  const seen = new Map();
+  for (const w of warnings) {
+    const s = w.kind === 'asset-unresolved' ? w.subject : null;
+    if (s?.kind === 'asset' && typeof s.path === 'string') seen.set(`${s.form}\0${s.path}`, { path: s.path, form: s.form });
+  }
+  return [...seen.values()];
+}
+
 /** Parse and paint one source revision into `paint`. Caller owns `dispose()`. */
-export function renderSource({ source, entryFile, resolveImport, theme, size }, paint) {
+export function renderSource({ source, entryFile, resolveImport, resolveAsset, theme, size }, paint) {
   const doc = parse(source, undefined, { resolveImport });
-  const result = render(doc, paint, { theme, size });
+  const result = render(doc, paint, { theme, size, resolveAsset });
   try {
     return {
       nodes: indexNodes(doc, result.elements),
       warnings: normalizeWarnings([[doc, doc.warnings], [result.document ?? doc, result.warnings]], entryFile),
+      assets: unresolvedAssets(result.warnings),
       elementOf: (id) => result.elements.get(Number(id)),
       dispose: () => result.dispose(),
     };

@@ -1,7 +1,7 @@
 import React from 'react';
-import { readyEngine, renderSource, hit } from './engine.js';
+import { readyEngine, renderSource, hit, svgAsset } from './engine.js';
 import { PreviewPane } from './pane.js';
-import { loadSources } from './sources.js';
+import { loadSources, loadAssets } from './sources.js';
 import { basename } from './address.js';
 import { createWatchRoster } from './watch-roster.js';
 import uxml from './sample.uxml';
@@ -14,6 +14,24 @@ const MIN_ZOOM = .05, MAX_ZOOM = 2;
 const mark = (name) => performance.mark(`uxml-preview:${name}`);
 // Agent-facing text stays English in every UI language, like the draft labels and diagnostics.
 const SAMPLE_REQUEST = 'Read-only UXML preview sample. Review this element; do not edit packaged files.';
+
+const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
+
+/** Image bytes → what the engine's resolveAsset accepts, or null. Raster URLs go into `urls` for revoking. */
+async function toAsset(file, urls) {
+  const ext = file.path.slice(file.path.lastIndexOf('.') + 1).toLowerCase();
+  if (ext === 'svg') {
+    try { return svgAsset(new TextDecoder('utf-8', { fatal: true }).decode(file.data)); } catch { return null; }
+  }
+  const blob = new Blob([file.data], { type: IMAGE_TYPES[ext] });
+  let bitmap;
+  try { bitmap = await createImageBitmap(blob); } catch { return null; } // not a decodable image: keep the placeholder
+  const url = URL.createObjectURL(blob);
+  urls.push(url);
+  const size = { width: bitmap.width, height: bitmap.height };
+  bitmap.close();
+  return { url, ...size };
+}
 
 function shadowOf(root) {
   if (root.shadowRoot) return root.shadowRoot;
@@ -75,8 +93,12 @@ export function MountedPreview({ file, io, signal: closeSignal, visible, bindRef
     const later = () => { clearTimeout(timer); timer = setTimeout(reload, 150); };
     const roster = createWatchRoster((path, signal, notify) => io.watch(path, versions.get(path), signal, notify), later);
     // Missing paths stay watched without a version, so a file that appears later refreshes the preview.
-    watching.current = ({ entry, sheets = [], missing = [] }) => {
-      versions = new Map([[entry.path, entry.version], ...sheets.map(sheet => [sheet.path, sheet.version]), ...missing.map(path => [path, undefined])]);
+    // Images are known only after the first paint; until then keep the last run's, so their watches are not
+    // dropped and re-added (a re-added watch notifies at once, which would reload forever).
+    let imageWatch = { images: [], missing: [] };
+    watching.current = ({ entry, sheets = [], missing = [] }, assets = imageWatch) => {
+      imageWatch = assets;
+      versions = new Map([[entry.path, entry.version], ...[...sheets, ...assets.images].map(file => [file.path, file.version]), ...[...missing, ...assets.missing].map(path => [path, undefined])]);
       try { roster.replace(versions.keys()); } catch (error) { console.error('[dsh-uxml-preview] Watch failed', error); }
     };
     return () => { clearTimeout(timer); watching.current = null; roster.dispose(); };
@@ -116,8 +138,29 @@ export function MountedPreview({ file, io, signal: closeSignal, visible, bindRef
       shadow.append(stage);
       let view;
       let committed = false;
+      const assets = new Map(), urls = [];
+      const revoke = () => urls.forEach(url => URL.revokeObjectURL(url));
       try {
-        view = renderSource({ source:src.entry.text, entryFile:basename(src.entry.path), resolveImport:src.resolve, theme, size:{width,height} }, paint);
+        const draw = () => renderSource({ source:src.entry.text, entryFile:basename(src.entry.path), resolveImport:src.resolve,
+          resolveAsset:(path, form) => assets.get(`${form}\0${path}`) ?? null, theme, size:{width,height} }, paint);
+        view = draw();
+        // Images are read only after a render names them; the second render draws what was found.
+        if (file) {
+          const found = view.assets.length ? await loadAssets(view.assets, src, io, signal) : { files:new Map(), missing:[] };
+          if (cancelled || closeSignal.aborted) return;
+          for (const [key, image] of found.files) {
+            const asset = await toAsset(image, urls);
+            if (asset) assets.set(key, asset);
+          }
+          if (cancelled || closeSignal.aborted) return;
+          watching.current?.(src, { images:[...found.files.values()], missing:found.missing });
+          if (assets.size) {
+            const old = view;
+            view = undefined;
+            old.dispose();
+            view = draw();
+          }
+        }
         const mapping = view.nodes;
         if (!file && ![...mapping.values()].some(node => node.target === 'Button#save-button')) throw new Error('Sample button did not render');
         const move = (event) => {
@@ -139,7 +182,7 @@ export function MountedPreview({ file, io, signal: closeSignal, visible, bindRef
         stage.classList.add('live');
         stage.inert = false;
         const rendered = view;
-        active.current = { stage, view, mapping, overlays, release() { try { rendered.dispose(); } finally { stage.remove(); } } };
+        active.current = { stage, view, mapping, overlays, release() { try { rendered.dispose(); } finally { stage.remove(); revoke(); } } };
         committed = true;
         loaded.current = src;
         // Keep the selection only when the new paint has the same element; otherwise the user picks again.
@@ -156,7 +199,7 @@ export function MountedPreview({ file, io, signal: closeSignal, visible, bindRef
           setFeedback({ kind:'success', text:t('preview.refreshed') });
         }
       } finally {
-        if (!committed) { try { view?.dispose(); } finally { stage.remove(); } }
+        if (!committed) { try { view?.dispose(); } finally { stage.remove(); revoke(); } }
       }
     })().catch(error => {
       if (cancelled || closeSignal.aborted) return;

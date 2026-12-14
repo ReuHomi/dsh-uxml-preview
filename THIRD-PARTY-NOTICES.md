@@ -1,12 +1,13 @@
 # Third-party notices
 
-The `dsh-uxml-preview` build bundles `uxml-preview` and `yoga-layout`,
-including Yoga's inline WebAssembly, in `lib/client.js`. This notice and
+The `dsh-uxml-preview` build bundles `uxml-preview`, `yoga-layout` (including
+Yoga's inline WebAssembly), and `saxes` and `xmlchars` (used by the SVG check of
+`uxml-preview/svg`) in `lib/client.js`. This notice and
 `LICENSE` accompany the installable bundle.
 
 ## uxml-preview
 
-- Version: 0.8.0
+- Version: 0.9.0
 - Upstream: https://github.com/ReuHomi/uxml-preview
 - License: Apache-2.0 (see `LICENSE`)
 
@@ -43,6 +44,60 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## saxes
+
+- Version: 6.0.0
+- Upstream: https://github.com/lddubeau/saxes
+- Declared license: ISC (`"license": "ISC"` in its `package.json`; author
+  Louis-Dominique Dubeau)
+
+> Note: the published npm package does not include a `LICENSE` file. The
+> permission notice below is the standard ISC text, matching the license the
+> package declares.
+
+```
+Copyright (c) Louis-Dominique Dubeau and contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+## xmlchars
+
+- Version: 2.2.0
+- Upstream: https://github.com/lddubeau/xmlchars
+- License: MIT (text from the package's `LICENSE`)
+
+```
+Copyright Louis-Dominique Dubeau and contributors to xmlchars
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 The Unity sample in this repository is original. The build tool and test code

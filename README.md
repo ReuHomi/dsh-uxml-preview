@@ -10,20 +10,30 @@ Toolkit uses, through [uxml-preview](https://github.com/ReuHomi/uxml-preview).
 The preview refreshes when you save a file. You can select an element and add a
 change request for it to the chat draft.
 
-> **Status:** pre-release (`0.1.0-step.x`). It is not published to npm yet.
+> **Status:** 0.2.0, built on uxml-preview 0.9.0 (Unity 6.7 reference). See the [changelog](CHANGELOG.md).
 
-![Loadout preview with an element selected](docs/images/preview-loadout.png)
+![Loadout preview with an element selected](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/preview-loadout.png)
 
 The image shows `examples/loadout/Loadout.uxml`, a 1920×1080 game loadout screen, in the preview pane with an element selected.
 
 ## Requirements
 
-- DSH `>=0.2.2-rc.5 <0.2.3-0` (desktop or web client)
+- DSH 0.2.2 (from `0.2.2-rc.5`) or 0.3.x (from `0.3.0-rc.1`), desktop or web client.
+  DSH 0.2.3 prereleases are not supported.
 - A Unity project in the session workspace. `/Assets/...` and
   `project://database/...` paths are resolved only when the project has
   `ProjectSettings/ProjectVersion.txt`.
 
-## Install from source
+## Install
+
+```sh
+dsh plugin --profile <profile> add dsh-uxml-preview
+```
+
+Then reload the DSH window. `<profile>` is the DSH profile to install into, for
+example `desktop`.
+
+### From source
 
 ```sh
 npm ci
@@ -70,13 +80,19 @@ full game screen, open `examples/loadout/Loadout.uxml` from this repository.
 - USS files are read only inside the session workspace. A sheet outside it is
   neither applied nor watched.
 - At most 8 USS reads per load, and at most 512 KiB per file.
+- Images named by `<ui:Image source>`, `--unity-image` and
+  `background-image: url()`: PNG, JPEG, WebP, GIF and SVG, read only inside the
+  session workspace, at most 16 reads per render and 2 MiB per file. SVG files are
+  rebuilt by `uxml-preview/svg`, which refuses scripts and external references.
+  A relative `url()` is looked up next to the UXML file, then next to each linked
+  USS file. `resource()` references show a placeholder.
 
 ## Limits
 
 - Results come from Yoga and the uxml-preview engine, not from Unity. They are
   close to Unity, but not pixel-identical. See the
   [uxml-preview accuracy notes](https://github.com/ReuHomi/uxml-preview/blob/main/docs/accuracy.en.md).
-- In DSH 0.2.2, the editor toolbar button opens the file with the sidebar's
+- In DSH 0.2.2 and 0.3.0, the editor toolbar button opens the file with the sidebar's
   session. A file that belongs to another session may fail to open there. Use
   the file tree in that case.
 - Nested `@import` chains two or more levels deep can fail to resolve

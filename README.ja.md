@@ -10,20 +10,29 @@ UI Toolkit が使うレイアウトエンジン Yoga でファイルと USS を�
 ファイルを保存するとプレビューが更新されます。要素を選び、その要素への変更
 リクエストをチャットの下書きに追加できます。
 
-> **ステータス:** 正式リリース前（`0.1.0-step.x`）です。まだ npm には公開していません。
+> **ステータス:** 0.2.0。uxml-preview 0.9.0（基準 Unity 6.7）で動作します。[変更履歴](CHANGELOG.md)を参照してください。
 
-![要素を選択したロードアウトのプレビュー](docs/images/preview-loadout.png)
+![要素を選択したロードアウトのプレビュー](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/preview-loadout.png)
 
 この画像は、プレビューパネルで要素を選択した状態の `examples/loadout/Loadout.uxml`（1920×1080 のゲーム用ロードアウト画面）を示します。
 
 ## 必要なもの
 
-- DSH `>=0.2.2-rc.5 <0.2.3-0`（デスクトップ版または Web クライアント）
+- DSH 0.2.2（`0.2.2-rc.5` 以降）または 0.3.x（`0.3.0-rc.1` 以降）、デスクトップ版または Web クライアント。
+  DSH 0.2.3 のプレリリース版には対応していません。
 - セッションのワークスペース内にある Unity プロジェクト。`/Assets/...` と
   `project://database/...` のパスは、プロジェクトに
   `ProjectSettings/ProjectVersion.txt` がある場合にだけ解決します。
 
-## ソースからインストール
+## インストール
+
+```sh
+dsh plugin --profile <プロファイル> add dsh-uxml-preview
+```
+
+その後、DSH のウィンドウを再読み込みします。`<プロファイル>` はインストール先の DSH プロファイルです（例: `desktop`）。
+
+### ソースからインストール
 
 ```sh
 npm ci
@@ -70,6 +79,11 @@ npm pack
 - USS ファイルはセッションのワークスペース内にある場合にだけ読み込みます。
   外にあるシートは適用も監視もしません。
 - 1 回の読み込みで USS の読み取りは最大 8 回、1 ファイルは最大 512 KiB です。
+- `<ui:Image source>`、`--unity-image`、`background-image: url()` が指す画像: PNG、JPEG、
+  WebP、GIF、SVG をセッションのワークスペース内でだけ読み込みます。1 回の描画で最大 16 回、
+  1 ファイルは最大 2 MiB です。SVG は `uxml-preview/svg` が組み立て直し、スクリプトと外部参照は
+  拒否します。相対パスの `url()` は UXML ファイルの隣、次にリンクされた各 USS ファイルの隣で
+  探します。`resource()` 参照はプレースホルダーで描きます。
 
 ## 制限
 
@@ -77,7 +91,7 @@ npm pack
   近い結果になりますが、ピクセル単位では一致しません。
   [uxml-preview の精度に関するドキュメント](https://github.com/ReuHomi/uxml-preview/blob/main/docs/accuracy.en.md)を
   参照してください。
-- DSH 0.2.2 では、エディターのツールバーボタンはサイドバーのセッションで
+- DSH 0.2.2 と 0.3.0 では、エディターのツールバーボタンはサイドバーのセッションで
   ファイルを開きます。別のセッションに属するファイルは開けない場合があります。
   その場合はファイルツリーを使ってください。
 - 2 段階以上ネストした `@import` は解決できない場合があります

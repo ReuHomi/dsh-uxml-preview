@@ -2,6 +2,8 @@
 
 Written 2026-12-05. Inputs: the four-axis review of 2026-12-05 (core seam, DSH seam, performance, release readiness) and a read of DSH `dsh-v0.2.3-alpha.3` (2026-11-28). [PLAN.md](PLAN.md) stays the design document; this file is the schedule.
 
+**Status 12-14 (0.2.0):** DSH 0.3.0-rc.1 shipped on the stable desktop feed, skipping a stable 0.2.3, and uxml-preview 0.9.0 shipped without keyframes. Done: B5 (images: `loadAssets` in `sources.js`, `io.bytes` in `dsh.js`, `toAsset` in `client.js`), B9 without a new screenshot, C1/C6 (guides read for 0.2.2-rc.5 → 0.3.0-rc.1: no service, slot or Remote change; `engines.dsh` widened to `|| >=0.3.0-rc.1 <0.4.0-0`), D (`private` removed, `prepack`, metadata, CHANGELOG). Open: C3 live run on 0.3.0, C4 progress bar, B2/B3/B4 (not in 0.9.0), B6 (no keyframes in 0.9.0), the screenshot, the npm publish itself.
+
 ## Fixed points
 
 | Date | Event | Effect on this plugin |
