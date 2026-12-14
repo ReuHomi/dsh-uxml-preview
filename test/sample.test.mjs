@@ -31,18 +31,19 @@ test('Loadout renders through the adapter, resolves hits and cleans up', async (
     const view = renderSource({
       source, entryFile, theme: 'runtime', size: { width: 1920, height: 1080 },
       resolveImport(file) { imports.push(file); return file === 'Loadout.uss' ? uss : null; },
-      resolveAsset(path, form) { assets.push([path, form]); return path === 'brand.svg' ? svgAsset(read(path)) : null; },
+      resolveAsset(path, form) { assets.push([path, form]); return path.endsWith('.svg') ? svgAsset(read(path)) : null; },
+      resolveFont(path) { assets.push([path, 'font']); return path.endsWith('.ttf') ? 'sans-serif' : null; },
     }, paint);
     try {
       assert.deepEqual(imports, ['Loadout.uss']);
-      assert.deepEqual(assets, [['brand.svg', 'url']]);
+      assert.ok(assets.some(([p]) => p === 'whale.svg') && assets.some(([p, f]) => f === 'font' && p.endsWith('Bold.ttf')), JSON.stringify(assets));
       assert.deepEqual(view.warnings, []); // gap, box-shadow and an SVG Image draw without a warning on 0.9.0
       assert.deepEqual(view.assets, []);
-      const brand = [...view.nodes.values()].find(node => node.target === 'Image');
-      assert.match(view.elementOf(brand.id).outerHTML, /data:image\/svg\+xml/);
+      const pilot = [...view.nodes.values()].find(node => node.target === 'Image#pilot');
+      assert.match(view.elementOf(pilot.id).outerHTML, /data:image\/svg\+xml/);
       assert.ok(view.nodes instanceof Map);
-      const equip = [...view.nodes.values()].find(node => node.target === 'Button#equip-button');
-      assert.ok(equip, 'expected a rendered Button#equip-button');
+      const equip = [...view.nodes.values()].find(node => node.target === 'Button#deploy-button');
+      assert.ok(equip, 'expected a rendered Button#deploy-button');
       assert.equal(typeof equip.id, 'string');
       assert.equal(view.nodes.get(equip.id), equip);
       const el = view.elementOf(equip.id);

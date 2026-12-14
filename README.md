@@ -12,9 +12,9 @@ change request for it to the chat draft.
 
 > **Status:** 0.2.0, built on uxml-preview 0.9.0 (Unity 6.7 reference). See the [changelog](CHANGELOG.md).
 
-![Loadout preview with an element selected](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/preview-loadout.png)
+![Loadout command-console screen drawn by the preview](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/preview-loadout.png)
 
-The image shows `examples/loadout/Loadout.uxml`, a 1920×1080 game loadout screen, in the preview pane with an element selected.
+The image shows `examples/loadout/Loadout.uxml` as the preview draws it: a 1920×1080 game screen with SVG art, tinted icons and a custom font.
 
 ## Requirements
 
@@ -46,6 +46,10 @@ Install the resulting `dsh-uxml-preview-<version>.tgz` with the DSH plug-in
 manager, then reload the DSH window.
 
 ## Use
+
+![DSH with the chat on the left and the UXML preview tab on the right](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/usage-chat.png)
+
+In use: the chat on the left, the preview tab on the right. The hovered element is outlined and named (`Image#pilot · L30`), and the bottom bar counts elements and diagnostics.
 
 Open the preview in any of these ways:
 
@@ -82,10 +86,13 @@ full game screen, open `examples/loadout/Loadout.uxml` from this repository.
 - At most 8 USS reads per load, and at most 512 KiB per file.
 - Images named by `<ui:Image source>`, `--unity-image` and
   `background-image: url()`: PNG, JPEG, WebP, GIF and SVG, read only inside the
-  session workspace, at most 16 reads per render and 2 MiB per file. SVG files are
+  session workspace, at most 64 reads per render (fonts included) and 2 MiB per file. SVG files are
   rebuilt by `uxml-preview/svg`, which refuses scripts and external references.
   A relative `url()` is looked up next to the UXML file, then next to each linked
   USS file. `resource()` references show a placeholder.
+- Fonts named by `-unity-font` and `-unity-font-definition` when they point at a
+  `.ttf` or `.otf` file, read the same way. A Text Core font asset (`.asset`) is
+  not loaded; text uses the browser default.
 
 ## Limits
 

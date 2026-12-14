@@ -12,9 +12,9 @@ UI Toolkit が使うレイアウトエンジン Yoga でファイルと USS を�
 
 > **ステータス:** 0.2.0。uxml-preview 0.9.0（基準 Unity 6.7）で動作します。[変更履歴](CHANGELOG.md)を参照してください。
 
-![要素を選択したロードアウトのプレビュー](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/preview-loadout.png)
+![プレビューが描いた Loadout の司令コンソール画面](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/preview-loadout.png)
 
-この画像は、プレビューパネルで要素を選択した状態の `examples/loadout/Loadout.uxml`（1920×1080 のゲーム用ロードアウト画面）を示します。
+この画像は、プレビューが描いた `examples/loadout/Loadout.uxml` です。SVG のイラスト、色を付けたアイコン、独自フォントを使った 1920×1080 のゲーム画面です。
 
 ## 必要なもの
 
@@ -45,6 +45,10 @@ npm pack
 インストールし、DSH のウィンドウを再読み込みしてください。
 
 ## 使い方
+
+![左にチャット、右に UXML プレビュータブを表示した DSH](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/usage-chat.png)
+
+実際の使用場面です。左がチャット、右がプレビュータブです。ポインターを重ねた要素は枠と名前（`Image#pilot · L30`）で示され、下のバーに要素数と診断数が出ます。
 
 次のいずれかの方法でプレビューを開きます。
 
@@ -80,10 +84,12 @@ npm pack
   外にあるシートは適用も監視もしません。
 - 1 回の読み込みで USS の読み取りは最大 8 回、1 ファイルは最大 512 KiB です。
 - `<ui:Image source>`、`--unity-image`、`background-image: url()` が指す画像: PNG、JPEG、
-  WebP、GIF、SVG をセッションのワークスペース内でだけ読み込みます。1 回の描画で最大 16 回、
+  WebP、GIF、SVG をセッションのワークスペース内でだけ読み込みます。1 回の描画で最大 64 回（フォントを含む）、
   1 ファイルは最大 2 MiB です。SVG は `uxml-preview/svg` が組み立て直し、スクリプトと外部参照は
   拒否します。相対パスの `url()` は UXML ファイルの隣、次にリンクされた各 USS ファイルの隣で
   探します。`resource()` 参照はプレースホルダーで描きます。
+- `-unity-font` と `-unity-font-definition` が `.ttf` / `.otf` を指す場合も同じ方法で読み込み、
+  そのフォントで描きます。Text Core のフォントアセット（`.asset`）は読み込まず、ブラウザーの既定フォントを使います。
 
 ## 制限
 

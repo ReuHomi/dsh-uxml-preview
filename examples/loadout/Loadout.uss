@@ -1,130 +1,140 @@
-/* Loadout — 1920x1080 reference panel, runtime theme. */
-.screen { flex-grow: 1; background-color: rgb(8, 11, 22); overflow: hidden; }
+/* Abyssal Works command console: 1920x1080 reference panel, runtime theme.
+   Palette: ink, grey-white panels and one blue from the character's hair; gold only for small signals.
+   Flat: no glows or soft shadows, only hard offset shadows for depth. Change the palette here.
+   Tiles sit with their inner edge on a ring of radius 490 around the console centre (960, 550). */
+.screen {
+  --bg: rgb(14, 18, 28);
+  --bg-raised: rgb(20, 25, 38);
+  --panel: rgb(224, 228, 234);
+  --panel-edge: rgb(244, 246, 249);
+  --panel-shade: rgb(148, 156, 170);
+  --ink: rgb(22, 28, 46);
+  --accent: rgb(58, 108, 214);
+  --accent-soft: rgb(140, 170, 222);
+  --accent-deep: rgb(38, 54, 112);
+  --gold: rgb(226, 184, 82);
+  --text: rgb(230, 234, 240);
+  --muted: rgb(128, 138, 158);
+  flex-grow: 1;
+  overflow: hidden;
+  background-color: var(--bg);
+  -unity-font: url("fonts/Rajdhani-SemiBold.ttf");
+}
+.watermark { position: absolute; left: 360px; top: 40px; width: 1200px; height: 916px; opacity: 0.06; --unity-image-tint-color: var(--accent-soft); }
 
-/* Large faint diamonds behind everything; drawn first, so later siblings sit on top. */
-.deco { position: absolute; border-width: 2px; border-color: rgba(232, 181, 74, 0.07); rotate: 45deg; }
-.deco--a { width: 900px; height: 900px; left: 520px; top: 90px; }
-.deco--b { width: 620px; height: 620px; left: 660px; top: 230px; border-color: rgba(79, 209, 197, 0.06); }
+/* Corner marks */
+.mark { position: absolute; width: 24px; height: 24px; }
+.mark__h { position: absolute; left: 0; top: 11px; width: 24px; height: 2px; background-color: var(--muted); }
+.mark__v { position: absolute; left: 11px; top: 0; width: 2px; height: 24px; background-color: var(--muted); }
+.mark--tl { left: 100px; top: 110px; }
+.mark--tr { right: 100px; top: 110px; }
+.mark--bl { left: 100px; bottom: 70px; }
+.mark--br { right: 100px; bottom: 70px; }
 
-.spacer { flex-grow: 1; }
-.muted { color: rgb(122, 136, 164); font-size: 18px; }
-.eyebrow { color: rgb(79, 209, 197); font-size: 16px; letter-spacing: 4px; -unity-font-style: bold; }
-.divider { height: 1px; background-color: rgba(120, 150, 210, 0.16); margin: 20px 0; }
+/* Console */
+.ring { position: absolute; border-radius: 50%; }
+.ring--guide { left: 470px; top: 60px; width: 980px; height: 980px; border-width: 2px; border-color: rgba(140, 170, 222, 0.22); }
+.console { position: absolute; left: 520px; top: 110px; width: 880px; height: 880px; }
+.ring--outer { left: 0; top: 0; width: 880px; height: 880px; border-width: 2px; border-color: rgba(128, 138, 158, 0.4); }
+.ring-detail { position: absolute; left: 0; top: 0; width: 880px; height: 880px; }
+.ring--track { left: 56px; top: 56px; width: 768px; height: 768px; border-width: 16px; border-color: var(--bg-raised); }
+.arc { position: absolute; left: 24px; top: 24px; width: 832px; height: 832px; border-radius: 50%; border-width: 8px; border-color: rgba(0, 0, 0, 0); }
+.arc--a { border-top-color: var(--accent); rotate: -32deg; }
+.arc--b { border-right-color: var(--panel); rotate: 18deg; }
+.arc--c { border-bottom-color: rgba(230, 234, 240, 0.4); border-left-color: rgba(230, 234, 240, 0.18); rotate: 8deg; }
+.tick { position: absolute; background-color: var(--gold); }
+.tick--n { left: 436px; top: 44px; width: 8px; height: 26px; }
+.tick--s { left: 436px; top: 810px; width: 8px; height: 26px; }
+.tick--w { left: 44px; top: 436px; width: 26px; height: 8px; }
+.tick--e { left: 810px; top: 436px; width: 26px; height: 8px; }
 
-/* Top bar */
-.topbar { flex-direction: row; align-items: center; height: 92px; padding: 0 48px; background-color: rgba(12, 18, 36, 0.96); border-bottom-width: 1px; border-color: rgba(120, 150, 210, 0.18); }
-.brand { flex-direction: row; align-items: center; margin-right: 56px; }
-.brand__mark { width: 26px; height: 26px; rotate: 45deg; border-width: 2px; border-color: rgb(232, 181, 74); align-items: center; justify-content: center; margin-right: 18px; }
-.brand__core { width: 10px; height: 10px; background-color: rgb(232, 181, 74); }
-.brand__name { color: rgb(240, 236, 224); font-size: 26px; letter-spacing: 8px; -unity-font-style: bold; }
-.tabs { flex-direction: row; align-items: stretch; height: 100%; }
-.tab { background-color: rgba(0, 0, 0, 0); border-width: 0; border-bottom-width: 3px; border-color: rgba(0, 0, 0, 0); border-radius: 0; margin: 0 6px; padding: 0 22px; color: rgb(122, 136, 164); font-size: 18px; letter-spacing: 3px; -unity-font-style: bold; }
-.tab--active { color: rgb(240, 236, 224); border-color: rgb(232, 181, 74); background-color: rgba(232, 181, 74, 0.08); }
-.chip { flex-direction: row; align-items: center; height: 44px; padding: 0 18px; margin-left: 14px; border-radius: 22px; background-color: rgba(255, 255, 255, 0.05); border-width: 1px; border-color: rgba(120, 150, 210, 0.2); }
-.chip__dot { width: 14px; height: 14px; border-radius: 7px; margin-right: 10px; }
-.chip__dot--gold { background-color: rgb(232, 181, 74); }
-.chip__dot--shard { background-color: rgb(166, 94, 232); rotate: 45deg; border-radius: 2px; }
-.chip__value { color: rgb(240, 236, 224); font-size: 20px; -unity-font-style: bold; }
+.disc { position: absolute; left: 90px; top: 90px; width: 700px; height: 700px; border-radius: 350px; overflow: hidden; background-color: rgb(10, 13, 22); border-width: 3px; border-color: var(--accent); }
+.terrain { position: absolute; left: 0; top: 0; width: 700px; height: 700px; }
+.gridline { position: absolute; background-color: rgba(140, 170, 222, 0.14); }
+.gridline--h { left: 0; top: 348px; width: 700px; height: 1px; }
+.gridline--v { left: 348px; top: 0; width: 1px; height: 700px; }
+/* Large enough that the art's cut-off right edge falls outside the disc. */
+.pilot { position: absolute; left: -40px; top: -86px; width: 820px; height: 777px; }
+.scan { position: absolute; left: 0; top: 250px; width: 700px; height: 2px; background-color: rgba(140, 170, 222, 0.55); }
 
-/* Body */
-.body { flex-grow: 1; flex-direction: row; padding: 32px 48px; }
-.panel { background-color: rgba(16, 24, 46, 0.92); border-width: 1px; border-color: rgba(120, 150, 210, 0.2); border-radius: 14px; padding: 30px; }
+.pin { position: absolute; align-items: center; }
+.pin--a { left: 150px; top: 250px; }
+.pin--b { left: 690px; top: 320px; }
+.pin--c { left: 130px; top: 520px; }
+.pin__dot { width: 22px; height: 22px; border-radius: 11px; border-width: 4px; border-color: var(--accent-soft); background-color: rgb(10, 13, 22); }
+.pin__dot--alert { border-color: var(--gold); }
+.pin__label { margin-top: 4px; color: var(--accent-soft); font-size: 13px; letter-spacing: 2px; }
 
-/* Hero */
-.hero { width: 440px; }
-.hero__name { color: rgb(244, 240, 230); font-size: 40px; -unity-font-style: bold; margin-top: 6px; }
-.hero__level-row { flex-direction: row; align-items: center; margin: 10px 0 26px 0; }
-.badge { background-color: rgb(232, 181, 74); color: rgb(20, 16, 8); font-size: 16px; -unity-font-style: bold; padding: 4px 12px; border-radius: 6px; margin-right: 14px; letter-spacing: 1px; }
-.vital { margin-bottom: 18px; }
-.vital__head { flex-direction: row; justify-content: space-between; margin-bottom: 8px; }
-.vital__label { color: rgb(160, 172, 196); font-size: 15px; letter-spacing: 3px; -unity-font-style: bold; }
-.vital__value { color: rgb(220, 226, 240); font-size: 16px; }
-.bar { height: 14px; border-radius: 7px; background-color: rgba(255, 255, 255, 0.07); overflow: hidden; }
-.bar--thin { height: 8px; border-radius: 4px; }
-.bar__fill { height: 100%; border-radius: 7px; }
-.bar__fill--hp { width: 86%; background-color: rgb(226, 82, 92); }
-.bar__fill--focus { width: 62%; background-color: rgb(79, 155, 232); }
-.bar__fill--xp { width: 78%; background-color: rgb(232, 181, 74); }
-.stats { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
-.stat { width: 182px; height: 64px; margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background-color: rgba(255, 255, 255, 0.035); }
-.stat__name { color: rgb(122, 136, 164); font-size: 14px; }
-.stat__value { color: rgb(240, 236, 224); font-size: 22px; -unity-font-style: bold; }
-.stat__value--up { color: rgb(110, 214, 140); }
+.readout { position: absolute; left: 250px; top: 648px; padding: 3px 10px; border-radius: 3px; background-color: var(--ink); color: var(--gold); font-size: 16px; letter-spacing: 2px; }
+.band { position: absolute; left: 250px; top: 690px; width: 540px; height: 96px; flex-direction: row; align-items: center; padding: 0 0 0 20px; border-radius: 6px; background-color: var(--accent); box-shadow: 10px 12px 0 rgba(0, 0, 0, 0.5); }
+.band__emblem { width: 76px; height: 76px; margin: 0 16px 0 0; align-items: center; justify-content: center; border-radius: 6px; background-color: var(--ink); }
+.band__logo { width: 58px; height: 44px; --unity-image-tint-color: var(--panel-edge); }
+.band__name { flex-grow: 1; color: var(--panel-edge); font-size: 28px; letter-spacing: 2px; -unity-font: url("fonts/Rajdhani-Bold.ttf"); }
+.band__deploy { width: 160px; height: 96px; margin: 0; border-width: 0; border-radius: 0 6px 6px 0; background-color: var(--ink); color: var(--panel-edge); font-size: 22px; letter-spacing: 2px; -unity-font: url("fonts/Rajdhani-Bold.ttf"); }
 
-.set { padding: 16px 18px; border-radius: 10px; background-color: rgba(79, 209, 197, 0.07); border-width: 1px; border-color: rgba(79, 209, 197, 0.3); }
-.set__head { flex-direction: row; justify-content: space-between; align-items: center; }
-.set__name { color: rgb(150, 232, 222); font-size: 18px; -unity-font-style: bold; }
-.set__count { color: rgb(79, 209, 197); font-size: 16px; -unity-font-style: bold; }
-.pips { flex-direction: row; margin: 10px 0; }
-.pip { flex-grow: 1; height: 6px; margin-right: 6px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.1); }
-.pip--on { background-color: rgb(79, 209, 197); }
-.set__bonus { color: rgb(160, 172, 196); font-size: 15px; white-space: normal; }
+/* Mode tabs */
+.modes { position: absolute; left: 630px; top: 36px; flex-direction: row; }
+.mode { width: 56px; height: 46px; margin: 0 12px 0 0; align-items: center; justify-content: center; border-radius: 4px; border-width: 0; border-bottom-width: 4px; border-color: var(--panel-shade); background-color: var(--panel); box-shadow: 4px 6px 0 rgba(0, 0, 0, 0.45); }
+.mode--active { border-color: var(--accent); background-color: var(--panel-edge); }
+.mode__icon { width: 26px; height: 26px; --unity-image-tint-color: var(--ink); }
+.mode--active .mode__icon { --unity-image-tint-color: var(--accent); }
 
-/* Equipment */
-.equipment { flex-grow: 1; align-items: center; justify-content: center; margin: 0 32px; }
-.emblem { width: 420px; height: 420px; align-items: center; justify-content: center; margin-bottom: 40px; }
-.ring { position: absolute; border-radius: 50%; border-width: 2px; }
-.ring--outer { width: 420px; height: 420px; left: 0; top: 0; border-color: rgba(232, 181, 74, 0.28); }
-.ring--inner { width: 330px; height: 330px; left: 45px; top: 45px; border-color: rgba(79, 209, 197, 0.22); border-width: 1px; }
-.emblem__diamond { position: absolute; width: 190px; height: 190px; left: 115px; top: 92px; rotate: 45deg; border-width: 3px; border-color: rgb(232, 181, 74); background-color: rgba(232, 181, 74, 0.06); align-items: center; justify-content: center; }
-.emblem__core { width: 74px; height: 74px; background-color: rgba(232, 181, 74, 0.85); border-width: 6px; border-color: rgb(40, 30, 10); }
-.emblem__score { position: absolute; top: 310px; width: 100%; -unity-text-align: middle-center; color: rgb(244, 240, 230); font-size: 44px; -unity-font-style: bold; }
-.emblem__caption { position: absolute; top: 368px; width: 100%; -unity-text-align: middle-center; color: rgb(122, 136, 164); font-size: 14px; letter-spacing: 5px; }
-.slots { flex-direction: row; justify-content: center; }
-.slot { width: 104px; height: 128px; margin: 0 7px; padding-top: 14px; align-items: center; border-radius: 10px; border-width: 2px; background-color: rgba(16, 24, 46, 0.95); }
-.slot--selected { background-color: rgba(240, 160, 48, 0.14); border-width: 3px; box-shadow: 0 0 18px 2px rgba(240, 160, 48, 0.45); }
-.slot__label { position: absolute; bottom: 10px; color: rgb(160, 172, 196); font-size: 13px; letter-spacing: 2px; -unity-font-style: bold; }
-.slot__plus { color: rgba(160, 172, 196, 0.5); font-size: 40px; margin-top: 4px; }
-.slot--empty { border-color: rgba(120, 150, 210, 0.22); }
+/* Resources and exit */
+.resources { position: absolute; left: 1000px; top: 34px; flex-direction: row; }
+.resource { flex-direction: row; align-items: center; margin-right: 44px; }
+.resource__icon { width: 32px; height: 32px; margin-right: 12px; --unity-image-tint-color: var(--accent-soft); }
+.resource__value { color: var(--text); font-size: 30px; letter-spacing: 3px; -unity-font: url("fonts/Rajdhani-Bold.ttf"); }
+.resource__caption { margin-top: -4px; color: var(--muted); font-size: 13px; letter-spacing: 2px; }
+.exit { position: absolute; right: 64px; top: 36px; width: 64px; height: 64px; margin: 0; align-items: center; justify-content: center; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.exit__icon { width: 48px; height: 48px; --unity-image-tint-color: var(--text); }
 
-/* Rarity colors: border on the frame, fill on the icon inside it. */
-.slot--common { border-color: rgb(120, 130, 150); }
-.slot--uncommon { border-color: rgb(95, 191, 90); }
-.slot--rare { border-color: rgb(74, 143, 232); }
-.slot--epic { border-color: rgb(166, 94, 232); }
-.slot--legendary { border-color: rgb(240, 160, 48); }
-.slot--common .icon { background-color: rgb(150, 160, 178); }
-.slot--uncommon .icon { background-color: rgb(95, 191, 90); }
-.slot--rare .icon { background-color: rgb(74, 143, 232); }
-.slot--epic .icon { background-color: rgb(166, 94, 232); }
-.slot--legendary .icon { background-color: rgb(240, 160, 48); }
+/* Tiles */
+.tile { position: absolute; margin: 0; align-items: center; justify-content: center; border-radius: 10px; border-width: 2px; border-bottom-width: 10px; border-color: var(--panel-edge); border-bottom-color: var(--panel-shade); background-color: var(--panel); box-shadow: 8px 12px 0 rgba(0, 0, 0, 0.5); }
+.tile--left { border-top-right-radius: 56px; border-bottom-right-radius: 56px; }
+.tile--right { width: 360px; height: 100px; flex-direction: row; justify-content: flex-start; padding: 0 0 0 44px; border-top-left-radius: 56px; border-bottom-left-radius: 56px; }
+.tile--operators { left: 246px; top: 150px; width: 330px; height: 190px; }
+.tile--squad { left: 149px; top: 360px; width: 330px; height: 190px; }
+.tile--friends { left: 143px; top: 570px; width: 160px; height: 130px; }
+.tile--logs { left: 317px; top: 570px; width: 160px; height: 130px; }
+.tile--r0 { left: 1281px; top: 130px; }
+.tile--r1 { left: 1379px; top: 246px; }
+.tile--r2 { left: 1430px; top: 362px; }
+.tile--r3 { left: 1450px; top: 478px; }
+.tile--r4 { left: 1441px; top: 594px; }
+.tile__icon { width: 48px; height: 48px; --unity-image-tint-color: var(--ink); }
+.tile__icon--large { width: 84px; height: 84px; }
+.tile__label { margin-top: 10px; color: var(--ink); font-size: 24px; letter-spacing: 3px; -unity-font: url("fonts/Rajdhani-Bold.ttf"); }
+.tile__label--small { margin-top: 6px; font-size: 18px; }
+.tile--right .tile__label { margin: 0 0 0 20px; font-size: 22px; letter-spacing: 2px; }
 
-/* Abstract item glyphs drawn from boxes, so the screen needs no art yet. */
-.icon { width: 40px; height: 40px; margin-top: 6px; }
-.icon--blade { width: 10px; height: 58px; margin-top: 0; rotate: 45deg; border-radius: 3px; }
-.icon--gem { width: 34px; height: 34px; margin-top: 10px; rotate: 45deg; border-radius: 4px; }
-.icon--orb { border-radius: 20px; }
-.icon--shield { width: 38px; height: 44px; border-top-left-radius: 6px; border-top-right-radius: 6px; border-bottom-left-radius: 19px; border-bottom-right-radius: 19px; }
-.icon--helm { width: 44px; height: 34px; margin-top: 12px; border-top-left-radius: 22px; border-top-right-radius: 22px; border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; }
+/* Benchmark panel */
+.bench { position: absolute; left: 120px; top: 736px; width: 600px; padding: 16px 40px 16px 64px; border-radius: 10px; border-width: 2px; border-color: var(--accent); background-color: var(--bg-raised); box-shadow: 10px 12px 0 rgba(0, 0, 0, 0.5); }
+.bench__tab { position: absolute; left: 10px; top: 24px; width: 34px; height: 70px; border-radius: 3px; background-color: var(--panel); border-bottom-width: 6px; border-color: var(--accent); }
+.bench__title { color: var(--accent-soft); font-size: 16px; letter-spacing: 2px; margin-bottom: 2px; }
+.bench__head { flex-direction: row; padding-bottom: 4px; border-bottom-width: 1px; border-color: rgba(140, 170, 222, 0.3); }
+.bench__col { color: var(--muted); font-size: 14px; letter-spacing: 2px; }
+.bench__col--rank { width: 40px; }
+.bench__col--model { flex-grow: 1; }
+.bench__col--score { width: 100px; -unity-text-align: middle-right; }
+.bench__row { flex-direction: row; padding: 2px 0; border-bottom-width: 1px; border-color: rgba(255, 255, 255, 0.07); }
+.bench__cell { color: var(--text); font-size: 20px; }
+.bench__row--first .bench__cell { color: var(--gold); -unity-font: url("fonts/Rajdhani-Bold.ttf"); }
+.bench__open { position: absolute; right: -26px; top: 64px; width: 52px; height: 52px; margin: 0; border-width: 0; border-radius: 4px; background-color: var(--accent); color: var(--panel-edge); font-size: 28px; -unity-font: url("fonts/Rajdhani-Bold.ttf"); }
 
-/* Inventory */
-.inventory { width: 540px; }
-.panel__head { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-.panel__title { color: rgb(240, 236, 224); font-size: 20px; letter-spacing: 4px; -unity-font-style: bold; }
-.grid { flex-direction: row; flex-wrap: wrap; }
-.cell { width: 84px; height: 84px; margin: 0 11px 11px 0; border-radius: 8px; border-width: 2px; background-color: rgba(255, 255, 255, 0.03); align-items: center; justify-content: center; }
-.cell .icon { margin-top: 0; }
-.cell--selected { background-color: rgba(240, 160, 48, 0.16); border-width: 3px; }
-.cell--empty { border-width: 1px; border-color: rgba(120, 150, 210, 0.14); }
-.cell__qty { position: absolute; right: 6px; bottom: 2px; color: rgb(230, 234, 244); font-size: 14px; -unity-font-style: bold; }
+/* News card */
+.news { position: absolute; right: 100px; top: 730px; width: 500px; rotate: 3deg; border-radius: 8px; border-width: 2px; border-bottom-width: 6px; border-color: var(--panel-edge); border-bottom-color: var(--accent); background-color: var(--panel); box-shadow: -10px 12px 0 rgba(0, 0, 0, 0.5); }
+.news__tag { position: absolute; left: 16px; top: -16px; padding: 4px 10px; background-color: var(--ink); color: var(--panel-edge); font-size: 15px; letter-spacing: 2px; -unity-font: url("fonts/Rajdhani-Bold.ttf"); }
+.news__body { flex-direction: row; padding: 24px 18px 28px 18px; }
+.news__thumb { width: 170px; height: 190px; margin-right: 18px; overflow: hidden; border-radius: 4px; background-color: var(--accent); }
+.news__art { width: 100%; height: 100%; }
+.news__text { flex-grow: 1; flex-shrink: 1; justify-content: center; }
+.news__title { color: var(--ink); font-size: 30px; white-space: normal; -unity-font: url("fonts/Rajdhani-Bold.ttf"); }
+.news__line { margin-top: 6px; color: var(--accent-deep); font-size: 18px; white-space: normal; }
+.news__upgrade { height: 42px; margin: 14px 0 0 0; border-width: 2px; border-radius: 3px; border-color: var(--accent); background-color: rgba(0, 0, 0, 0); color: var(--accent); font-size: 18px; letter-spacing: 3px; -unity-font: url("fonts/Rajdhani-Bold.ttf"); }
+.news__pager { position: absolute; right: 20px; bottom: 10px; flex-direction: row; }
+.news__dot { width: 22px; height: 4px; margin-left: 6px; background-color: rgba(22, 28, 46, 0.2); }
+.news__dot--on { background-color: var(--accent); }
 
-/* Item card */
-.card { margin-top: 10px; padding: 22px 24px; border-radius: 12px; background-color: rgba(30, 24, 18, 0.9); border-width: 1px; border-color: rgba(240, 160, 48, 0.55); overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
-.card__stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: rgb(240, 160, 48); }
-.card__rarity { color: rgb(240, 160, 48); font-size: 14px; letter-spacing: 4px; -unity-font-style: bold; }
-.card__name { color: rgb(252, 230, 190); font-size: 30px; -unity-font-style: bold; margin: 4px 0 4px 0; }
-.card .divider { margin: 14px 0; }
-.line { font-size: 18px; margin-bottom: 4px; }
-.line--up { color: rgb(110, 214, 140); }
-.line--down { color: rgb(226, 104, 104); }
-.card__flavor { color: rgb(178, 160, 130); font-size: 16px; -unity-font-style: italic; white-space: normal; margin: 12px 0 18px 0; }
-.actions { flex-direction: row; gap: 10px; }
-.btn { flex-grow: 1; height: 48px; margin: 0; border-radius: 8px; border-width: 1px; border-color: rgba(120, 150, 210, 0.3); background-color: rgba(255, 255, 255, 0.06); color: rgb(220, 226, 240); font-size: 16px; letter-spacing: 2px; -unity-font-style: bold; }
-.btn--primary { background-color: rgb(232, 181, 74); border-color: rgb(250, 210, 120); color: rgb(28, 20, 6); }
-.btn--ghost { background-color: rgba(0, 0, 0, 0); color: rgb(160, 172, 196); }
-
-/* Footer */
-.footer { flex-direction: row; align-items: center; height: 64px; padding: 0 48px; background-color: rgba(12, 18, 36, 0.96); border-top-width: 1px; border-color: rgba(120, 150, 210, 0.18); }
-.hint { flex-direction: row; align-items: center; margin-right: 32px; }
-.key { min-width: 34px; height: 30px; padding: 0 8px; border-radius: 6px; border-width: 1px; border-bottom-width: 3px; border-color: rgba(160, 172, 196, 0.5); color: rgb(230, 234, 244); font-size: 14px; -unity-font-style: bold; -unity-text-align: middle-center; margin-right: 10px; }
-.hint__text { color: rgb(160, 172, 196); font-size: 17px; }
+/* Footer text */
+.note { position: absolute; right: 40px; bottom: 24px; color: var(--muted); font-size: 16px; }
+.wordmark { position: absolute; left: 810px; bottom: 20px; width: 300px; -unity-text-align: middle-center; color: var(--text); font-size: 28px; letter-spacing: 6px; -unity-font: url("fonts/Rajdhani-Bold.ttf"); }

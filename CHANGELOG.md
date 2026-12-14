@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Fonts.** `-unity-font` and `-unity-font-definition` pointing at a `.ttf` or `.otf` file in
+  the workspace are loaded with the browser's `FontFace` and used for drawing and measuring.
+  They share the image read path (confined, 2 MiB per file) and are released when the tab closes.
+  Text Core font assets (`.asset`) are not loaded.
+- Image and font reads per render rise from 16 to 64; an icon-heavy screen used up 16.
+- `examples/loadout` is a new command-console screen: a character SVG clipped in a disc,
+  generated terrain and ring art, 16 tinted line icons, the Rajdhani font (OFL, in
+  `examples/loadout/fonts`) and a palette held in USS variables. It draws with no diagnostics.
+
 ## 0.2.0 — 2026-12-14
 
 First release for npm.

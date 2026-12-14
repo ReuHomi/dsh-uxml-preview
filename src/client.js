@@ -17,9 +17,21 @@ const SAMPLE_REQUEST = 'Read-only UXML preview sample. Review this element; do n
 
 const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
 
-/** Image bytes → what the engine's resolveAsset accepts, or null. Raster URLs go into `urls` for revoking. */
-async function toAsset(file, urls) {
+let fontCount = 0;
+
+/**
+ * Image or font bytes → what the engine's resolveAsset / resolveFont accepts, or null.
+ * Anything that must be released (object URLs, registered fonts) adds a function to `disposers`.
+ */
+async function toAsset(file, disposers) {
   const ext = file.path.slice(file.path.lastIndexOf('.') + 1).toLowerCase();
+  if (ext === 'ttf' || ext === 'otf') {
+    const face = new FontFace(`uxml-preview-font-${++fontCount}`, file.data);
+    try { await face.load(); } catch { return null; } // not a font the browser can read
+    document.fonts.add(face); // document fonts reach the preview's shadow root
+    disposers.push(() => document.fonts.delete(face));
+    return face.family;
+  }
   if (ext === 'svg') {
     try { return svgAsset(new TextDecoder('utf-8', { fatal: true }).decode(file.data)); } catch { return null; }
   }
@@ -27,7 +39,7 @@ async function toAsset(file, urls) {
   let bitmap;
   try { bitmap = await createImageBitmap(blob); } catch { return null; } // not a decodable image: keep the placeholder
   const url = URL.createObjectURL(blob);
-  urls.push(url);
+  disposers.push(() => URL.revokeObjectURL(url));
   const size = { width: bitmap.width, height: bitmap.height };
   bitmap.close();
   return { url, ...size };
@@ -138,18 +150,20 @@ export function MountedPreview({ file, io, signal: closeSignal, visible, bindRef
       shadow.append(stage);
       let view;
       let committed = false;
-      const assets = new Map(), urls = [];
-      const revoke = () => urls.forEach(url => URL.revokeObjectURL(url));
+      const assets = new Map(), disposers = [];
+      const revoke = () => disposers.forEach(dispose => dispose());
       try {
+        // Images map to an asset object and fonts to a family name; one key space, since a path has one extension.
+        const lookup = (path, form) => assets.get(`${form}\0${path}`) ?? null;
         const draw = () => renderSource({ source:src.entry.text, entryFile:basename(src.entry.path), resolveImport:src.resolve,
-          resolveAsset:(path, form) => assets.get(`${form}\0${path}`) ?? null, theme, size:{width,height} }, paint);
+          resolveAsset:lookup, resolveFont:lookup, theme, size:{width,height} }, paint);
         view = draw();
         // Images are read only after a render names them; the second render draws what was found.
         if (file) {
           const found = view.assets.length ? await loadAssets(view.assets, src, io, signal) : { files:new Map(), missing:[] };
           if (cancelled || closeSignal.aborted) return;
           for (const [key, image] of found.files) {
-            const asset = await toAsset(image, urls);
+            const asset = await toAsset(image, disposers);
             if (asset) assets.set(key, asset);
           }
           if (cancelled || closeSignal.aborted) return;

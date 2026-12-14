@@ -15,6 +15,7 @@ export function resolveStyle(url, fromPath, unityRoot) {
 }
 
 export const IMAGE_FILE = /\.(?:png|jpe?g|webp|gif|svg)$/i;
+export const FONT_FILE = /\.(?:ttf|otf)$/i;
 
 function resolveProjectFile(url, fromPath, unityRoot, extension) {
   // UI Builder writes project://database/Assets/x.uss?fileID=…&guid=…&type=3#x
@@ -98,10 +99,10 @@ export async function loadSources(entryPath, io, signal) {
   return { entry, resolve, sheets, missing, unityRoot };
 }
 
-export const MAX_ASSETS = 16; // image reads per render, failed ones included
+export const MAX_ASSETS = 64; // image and font reads per render, failed ones included; icon-heavy screens need dozens
 
 /**
- * Read the images a render could not resolve. `refs` are the engine's `{ path, form }` as written;
+ * Read the images and fonts (.ttf/.otf) a render could not resolve. `refs` are the engine's `{ path, form }` as written;
  * `io.bytes(path, baseFile, signal)` reads inside the workspace only and returns `{ data, path, version }`.
  * @returns `{ files: Map<"form\0path", file>, missing: [path] }`
  */
@@ -111,12 +112,12 @@ export async function loadAssets(refs, src, io, signal) {
   // then each linked sheet's; upgrade when uxml-preview passes the origin to resolveAsset.
   const bases = [...new Set([src.entry.path, ...src.sheets.map(sheet => sheet.path)])];
   let reads = 0;
-  for (const { path: url, form } of refs) {
+  for (const { path: url, form, role } of refs) {
     // shortcut: resource("name") needs Unity's Resources lookup; it stays a placeholder.
     if (form !== 'url') continue;
     let first = null;
     for (const base of bases) {
-      const target = reads < MAX_ASSETS ? resolveProjectFile(url, base, src.unityRoot, IMAGE_FILE) : null;
+      const target = reads < MAX_ASSETS ? resolveProjectFile(url, base, src.unityRoot, role === 'font' ? FONT_FILE : IMAGE_FILE) : null;
       if (!target) break;
       reads++;
       first ??= target;
