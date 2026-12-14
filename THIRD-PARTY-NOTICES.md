@@ -100,5 +100,19 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-The Unity sample in this repository is original. The build tool and test code
-are not part of the installable bundle.
+The build tool and test code are not part of the installable bundle.
+
+## Files in this repository that are not in the npm package
+
+The npm package ships only `lib/`, the locales, the patch, the icon and these notices.
+The files below live in the repository for the example and the README, and are not covered
+by this project's Apache-2.0 license where noted.
+
+- `examples/loadout/fonts/Rajdhani-*.ttf`: Rajdhani, Copyright (c) 2014 Indian Type Foundry,
+  under the SIL Open Font License 1.1. The license text is `examples/loadout/fonts/OFL.txt`.
+- `examples/loadout/icons/whale-mark.svg`: the whale from the DeepSeek logo. It is a trademark of
+  its owner, used here only as sample artwork, and **not** licensed under Apache-2.0.
+- `examples/loadout/whale.svg`, `examples/loadout/news.svg` and the screenshots in `docs/images/`:
+  a fan character created by ReuHomi, Copyright 2026 ReuHomi.
+- The other example files (UXML, USS, `terrain.svg`, `rings.svg` and the icons other than
+  `whale-mark.svg`) are original to this project and fall under its Apache-2.0 license.

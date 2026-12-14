@@ -107,4 +107,6 @@ DSH 창을 새로 고치세요.
 참고하세요.
 
 Unity와 UI Toolkit은 Unity Technologies의 상표입니다. 이 프로젝트는 Unity
-Technologies나 DeepSeek과 관계가 없으며 그들의 보증을 받지 않았습니다.
+Technologies나 DeepSeek과 관계가 없으며 그들의 보증을 받지 않았습니다. DeepSeek이라는 이름과 고래 로고는
+해당 소유자의 상표이며, 예제는 고래를 샘플 그림으로만 씁니다. `examples/loadout`의 폰트와 그림은 별도 조건을 따릅니다.
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)를 참고하세요.
