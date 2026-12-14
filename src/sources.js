@@ -11,10 +11,16 @@ const unityRoots = new WeakMap(); // io -> resolved entry path -> verified root
  * HTML preview; this only refuses shapes that are not a relative or Unity project path to a .uss file.
  */
 export function resolveStyle(url, fromPath, unityRoot) {
+  return resolveProjectFile(url, fromPath, unityRoot, /\.uss$/i);
+}
+
+export const IMAGE_FILE = /\.(?:png|jpe?g|webp|gif|svg)$/i;
+
+function resolveProjectFile(url, fromPath, unityRoot, extension) {
   // UI Builder writes project://database/Assets/x.uss?fileID=…&guid=…&type=3#x
   let path = url.replace(/^project:\/\/database\//i, '/').split(/[?#]/)[0];
   try { path = decodeURIComponent(path); } catch { return null; }
-  if (!path || path.includes('\0') || path.includes('\\') || !/\.uss$/i.test(path)) return null;
+  if (!path || path.includes('\0') || path.includes('\\') || !extension.test(path)) return null;
   if (path.startsWith('/Assets/')) return unityRoot == null ? null : { path: unityRoot + path.slice(1) };
   if (/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(path)) return null; // other schemes, drives, absolute paths
   return { path, baseFile: fromPath };
@@ -90,4 +96,43 @@ export async function loadSources(entryPath, io, signal) {
     }
   }
   return { entry, resolve, sheets, missing, unityRoot };
+}
+
+export const MAX_ASSETS = 16; // image reads per render, failed ones included
+
+/**
+ * Read the images a render could not resolve. `refs` are the engine's `{ path, form }` as written;
+ * `io.bytes(path, baseFile, signal)` reads inside the workspace only and returns `{ data, path, version }`.
+ * @returns `{ files: Map<"form\0path", file>, missing: [path] }`
+ */
+export async function loadAssets(refs, src, io, signal) {
+  const files = new Map(), missing = [];
+  // shortcut: the engine does not say which file a relative url() came from, so try the UXML's folder,
+  // then each linked sheet's; upgrade when uxml-preview passes the origin to resolveAsset.
+  const bases = [...new Set([src.entry.path, ...src.sheets.map(sheet => sheet.path)])];
+  let reads = 0;
+  for (const { path: url, form } of refs) {
+    // shortcut: resource("name") needs Unity's Resources lookup; it stays a placeholder.
+    if (form !== 'url') continue;
+    let first = null;
+    for (const base of bases) {
+      const target = reads < MAX_ASSETS ? resolveProjectFile(url, base, src.unityRoot, IMAGE_FILE) : null;
+      if (!target) break;
+      reads++;
+      first ??= target;
+      try {
+        files.set(`${form}\0${url}`, await io.bytes(target.path, target.baseFile, signal));
+        first = null;
+        break;
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        if (error?.refused) { first = null; break; } // outside the workspace: neither shown nor watched
+        if (!target.baseFile) break; // a project path has one place to look
+      }
+    }
+    // Watch the first place looked, so an image saved there later refreshes the preview.
+    const path = first && expectedPath(first);
+    if (path && (!io.inWorkspace || await io.inWorkspace(path, signal))) missing.push(path);
+  }
+  return { files, missing };
 }

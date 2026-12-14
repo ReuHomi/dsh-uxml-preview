@@ -9,20 +9,29 @@ Toolkit 的 `.uxml` 文件。**
 Toolkit 所用的布局引擎 Yoga 对文件及其 USS 进行布局。保存文件后，预览会自动
 刷新。你可以选中一个元素，并把针对它的修改请求加入聊天草稿。
 
-> **状态：** 预发布版本（`0.1.0-step.x`），尚未发布到 npm。
+> **状态：** 0.2.0，基于 uxml-preview 0.9.0（以 Unity 6.7 为基准）。参见[更新日志](CHANGELOG.md)。
 
-![选中元素的装备界面预览](docs/images/preview-loadout.png)
+![选中元素的装备界面预览](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/preview-loadout.png)
 
 此图展示了预览面板中的 `examples/loadout/Loadout.uxml`（1920×1080 游戏装备界面），其中一个元素处于选中状态。
 
 ## 环境要求
 
-- DSH `>=0.2.2-rc.5 <0.2.3-0`（桌面版或 Web 客户端）
+- DSH 0.2.2（自 `0.2.2-rc.5` 起）或 0.3.x（自 `0.3.0-rc.1` 起），桌面版或 Web 客户端。
+  不支持 DSH 0.2.3 预发布版本。
 - 会话工作区中的 Unity 项目。只有当项目中存在
   `ProjectSettings/ProjectVersion.txt` 时，才会解析 `/Assets/...` 和
   `project://database/...` 路径。
 
-## 从源码安装
+## 安装
+
+```sh
+dsh plugin --profile <配置名> add dsh-uxml-preview
+```
+
+然后重新加载 DSH 窗口。`<配置名>` 是要安装到的 DSH 配置（例如 `desktop`）。
+
+### 从源码安装
 
 ```sh
 npm ci
@@ -66,13 +75,17 @@ DSH 窗口。
   路径和非 `.uss` 文件不会被读取。
 - 只读取会话工作区内的 USS 文件。工作区以外的样式表既不会应用，也不会被监视。
 - 每次加载最多读取 8 次 USS，每个文件最大 512 KiB。
+- `<ui:Image source>`、`--unity-image` 和 `background-image: url()` 引用的图片：PNG、JPEG、
+  WebP、GIF 和 SVG，只在会话工作区内读取；每次渲染最多读取 16 次，每个文件最大 2 MiB。SVG 由
+  `uxml-preview/svg` 重建，脚本和外部引用会被拒绝。相对路径的 `url()` 先在 UXML 文件旁查找，
+  再在每个链接的 USS 文件旁查找。`resource()` 引用显示为占位图。
 
 ## 限制
 
 - 结果来自 Yoga 和 uxml-preview 引擎，而不是 Unity。结果与 Unity 接近，但并非
   逐像素一致。请参阅
   [uxml-preview 精度说明](https://github.com/ReuHomi/uxml-preview/blob/main/docs/accuracy.en.md)。
-- 在 DSH 0.2.2 中，编辑器工具栏按钮会用侧边栏所属的会话打开文件。属于其他
+- 在 DSH 0.2.2 和 0.3.0 中，编辑器工具栏按钮会用侧边栏所属的会话打开文件。属于其他
   会话的文件可能无法打开，此时请使用文件树。
 - 嵌套两层及以上的 `@import` 可能无法解析
   （[uxml-preview#24](https://github.com/ReuHomi/uxml-preview/issues/24)）。

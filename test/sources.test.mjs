@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { posix } from 'node:path';
 import { loadLayoutEngine } from 'uxml-preview';
-import { resolveStyle, unityRootCandidates, loadSources, expectedPath, MAX_SHEETS } from '../src/sources.js';
+import { resolveStyle, unityRootCandidates, loadSources, loadAssets, expectedPath, MAX_SHEETS, MAX_ASSETS } from '../src/sources.js';
 import { fileAddress, parseFileAddress } from '../src/address.js';
 
 test('resolveStyle refuses anything but relative or Unity paths to .uss', () => {
@@ -169,4 +169,39 @@ test('sheet reads ask for confinement; a refused or outside sheet is neither app
   assert.deepEqual(confined, [true, true, true]);
   assert.deepEqual(loaded.sheets.map(s => s.path), ['/workspace/Game/Assets/UI/Ok.uss']);
   assert.deepEqual(loaded.missing, [], '/Gone.uss is outside the workspace, so it is not watched');
+});
+
+test('loadAssets reads url() images by project path, then each folder, and leaves resource() alone', async () => {
+  const files = { '/w/Assets/UI/icon.svg': '<svg/>', '/w/Assets/Styles/bg.png': 'png', '/w/Assets/Art/a.png': 'png' };
+  const reads = [];
+  const io = {
+    async bytes(path, baseFile) {
+      const full = baseFile ? posix.join(posix.dirname(baseFile), path) : path;
+      reads.push(full);
+      if (full === '/w/Assets/Out/x.png') throw Object.assign(new Error('outside'), { refused: true });
+      if (!(full in files)) throw new Error(`not found: ${full}`);
+      return { data: new TextEncoder().encode(files[full]), path: full, version: 'v1' };
+    },
+  };
+  const src = { entry: { path: '/w/Assets/UI/Menu.uxml' }, sheets: [{ path: '/w/Assets/Styles/menu.uss' }], unityRoot: '/w/' };
+  const { files: found, missing } = await loadAssets([
+    { path: 'icon.svg', form: 'url' }, // next to the UXML
+    { path: 'bg.png', form: 'url' }, // next to the USS only
+    { path: 'project://database/Assets/Art/a.png?fileID=1&guid=2&type=3#a', form: 'url' },
+    { path: 'gone.png', form: 'url' },
+    { path: '../Out/x.png', form: 'url' },
+    { path: 'icons/play', form: 'resource' },
+    { path: 'notes.txt', form: 'url' },
+  ], src, io);
+  assert.deepEqual([...found.keys()].map(k => k.split('\0')[1]), ['icon.svg', 'bg.png', 'project://database/Assets/Art/a.png?fileID=1&guid=2&type=3#a']);
+  assert.deepEqual(missing, ['/w/Assets/UI/gone.png'], 'watch the first place looked; never a refused path');
+  assert.equal(reads.length, 7);
+});
+
+test('loadAssets stops reading after MAX_ASSETS', async () => {
+  let reads = 0;
+  const io = { async bytes() { reads++; throw new Error('missing'); } };
+  const refs = Array.from({ length: MAX_ASSETS + 5 }, (_, i) => ({ path: `/Assets/${i}.png`, form: 'url' }));
+  await loadAssets(refs, { entry: { path: '/w/Assets/a.uxml' }, sheets: [], unityRoot: '/w/' }, io);
+  assert.equal(reads, MAX_ASSETS);
 });

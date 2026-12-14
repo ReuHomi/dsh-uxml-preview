@@ -10,19 +10,28 @@ UI Toolkit이 쓰는 레이아웃 엔진인 Yoga로 파일과 USS를 배치합�
 저장하면 미리보기가 새로 고쳐집니다. 요소를 골라 그 요소에 대한 변경 요청을
 채팅 초안에 넣을 수 있습니다.
 
-> **상태:** 정식 출시 전(`0.1.0-step.x`)입니다. 아직 npm에 배포하지 않았습니다.
+> **상태:** 0.2.0. uxml-preview 0.9.0(기준 Unity 6.7) 위에서 동작합니다. [변경 내역](CHANGELOG.md)을 참고하세요.
 
-![요소를 선택한 로드아웃 미리보기](docs/images/preview-loadout.png)
+![요소를 선택한 로드아웃 미리보기](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/preview-loadout.png)
 
 이 이미지는 미리보기 창에서 요소를 선택한 상태로 `examples/loadout/Loadout.uxml`(1920×1080 게임 로드아웃 화면)을 보여 줍니다.
 
 ## 요구 사항
 
-- DSH `>=0.2.2-rc.5 <0.2.3-0` (데스크톱 또는 웹 클라이언트)
+- DSH 0.2.2(`0.2.2-rc.5`부터) 또는 0.3.x(`0.3.0-rc.1`부터), 데스크톱 또는 웹 클라이언트.
+  DSH 0.2.3 사전 출시판은 지원하지 않습니다.
 - 세션 작업 공간 안의 Unity 프로젝트. `/Assets/...`와 `project://database/...`
   경로는 프로젝트에 `ProjectSettings/ProjectVersion.txt`가 있을 때만 해석합니다.
 
-## 소스에서 설치
+## 설치
+
+```sh
+dsh plugin --profile <프로필> add dsh-uxml-preview
+```
+
+그다음 DSH 창을 다시 불러옵니다. `<프로필>`은 설치할 DSH 프로필입니다(예: `desktop`).
+
+### 소스에서 설치
 
 ```sh
 npm ci
@@ -67,6 +76,11 @@ DSH 창을 새로 고치세요.
 - USS 파일은 세션 작업 공간 안에 있을 때만 읽습니다. 밖에 있는 시트는
   적용하지도 감시하지도 않습니다.
 - 한 번 불러올 때 USS 읽기는 최대 8번, 파일 하나는 최대 512 KiB입니다.
+- `<ui:Image source>`, `--unity-image`, `background-image: url()`이 가리키는 이미지:
+  PNG, JPEG, WebP, GIF, SVG를 세션 작업 공간 안에서만 읽습니다. 한 번 그릴 때 최대 16번,
+  파일 하나는 최대 2 MiB입니다. SVG는 `uxml-preview/svg`가 다시 만들며, 스크립트와 외부
+  참조는 거부합니다. 상대 경로 `url()`은 UXML 파일 옆에서 먼저 찾고, 다음으로 연결된 각 USS
+  파일 옆에서 찾습니다. `resource()` 참조는 자리 표시 이미지로 그립니다.
 
 ## 한계
 
@@ -74,7 +88,7 @@ DSH 창을 새로 고치세요.
   가깝지만 픽셀 단위로 같지는 않습니다.
   [uxml-preview 정확도 문서](https://github.com/ReuHomi/uxml-preview/blob/main/docs/accuracy.en.md)를
   참고하세요.
-- DSH 0.2.2에서 편집기 도구 모음 버튼은 사이드바의 세션으로 파일을 엽니다.
+- DSH 0.2.2와 0.3.0에서 편집기 도구 모음 버튼은 사이드바의 세션으로 파일을 엽니다.
   다른 세션에 속한 파일은 열리지 않을 수 있습니다. 그럴 때는 파일 트리를
   쓰세요.
 - 두 단계 이상 중첩된 `@import`는 해석되지 않을 수 있습니다

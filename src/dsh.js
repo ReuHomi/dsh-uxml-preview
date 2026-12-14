@@ -1,4 +1,4 @@
-// Every DSH 0.2.2 touchpoint lives here: registrations, the file Remote, and
+// Every DSH 0.2.2 / 0.3.0 touchpoint lives here: registrations, the file Remote, and
 // resource watches. A DSH upgrade should change this file and address.js only.
 import React from 'react';
 import { MountedPreview } from './client.js';
@@ -13,6 +13,8 @@ const id = 'dsh-uxml-preview';
 const ns = 'uxmlPreview';
 const kind = 'uxml-preview';
 const MAX_FILE_BYTES = 512 * 1024;
+// readBytes refuses a window over the Host's `maxBytes` (2 MiB by default), and readCapped asks for one byte more.
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024 - 1;
 const mark = (name) => performance.mark(`uxml-preview:${name}`);
 
 const readFailure = (message, extra) => Object.assign(new Error(message), { sourceRead: true }, extra);
@@ -21,23 +23,31 @@ const slash = (path) => path.replace(/\\/g, '/');
 /** Reads go through the Session's own Host read authority, like DSH's HTML preview. */
 function sessionIo(ctx, sessionId) {
   const remote = ctx.remote.workspaceFiles;
+  async function readCapped(io, path, baseFile, signal, confine, max) {
+    // Ask for one byte past the cap so an oversized file is refused without transferring it.
+    const range = { length: max + 1 };
+    const result = await remote.readBytes(sessionId, path, baseFile ? { baseFile, range } : { range }, signal);
+    if (!result.ok) {
+      const missingPath = result.error.details?.path;
+      throw readFailure(result.error.message, { missingPath: typeof missingPath === 'string' ? slash(missingPath) : undefined });
+    }
+    const { data, absolutePath, version, eof } = result.value;
+    // readBytes follows the Session's read authority, outside the workspace too; an automatic sheet or image must not.
+    // shortcut: checked after the read, not bound to it; the bytes stay in this tab. Bind it when DSH offers a confined read.
+    if (confine && !await io.inWorkspace(absolutePath, signal)) throw readFailure(`${basename(absolutePath)} is outside the workspace`, { refused: true });
+    if (data.byteLength > max || !eof) throw readFailure(`${basename(absolutePath)} is larger than ${max / 1024} KiB`);
+    return { data, path: slash(absolutePath), version };
+  }
   return {
+    /** An image for the preview: always confined to the workspace. */
+    bytes(path, baseFile, signal) {
+      return readCapped(this, path, baseFile, signal, true, MAX_IMAGE_BYTES);
+    },
     async read(path, baseFile, signal, confine) {
-      // Ask for one byte past the cap so an oversized file is refused without transferring it.
-      const range = { length: MAX_FILE_BYTES + 1 };
-      const result = await remote.readBytes(sessionId, path, baseFile ? { baseFile, range } : { range }, signal);
-      if (!result.ok) {
-        const missingPath = result.error.details?.path;
-        throw readFailure(result.error.message, { missingPath: typeof missingPath === 'string' ? slash(missingPath) : undefined });
-      }
-      const { data, absolutePath, version, eof } = result.value;
-      // readBytes follows the Session's read authority, outside the workspace too; an automatic sheet must not.
-      // shortcut: checked after the read, not bound to it; the bytes stay in this tab. Bind it when DSH offers a confined read.
-      if (confine && !await this.inWorkspace(absolutePath, signal)) throw readFailure(`${basename(absolutePath)} is outside the workspace`, { refused: true });
-      if (data.byteLength > MAX_FILE_BYTES || !eof) throw readFailure(`${basename(absolutePath)} is larger than ${MAX_FILE_BYTES / 1024} KiB`);
+      const { data, path: absolutePath, version } = await readCapped(this, path, baseFile, signal, confine, MAX_FILE_BYTES);
       let text;
       try { text = new TextDecoder('utf-8', { fatal: true }).decode(data); } catch { throw readFailure(`${basename(absolutePath)} is not UTF-8 text`); }
-      return { text, path: slash(absolutePath), version };
+      return { text, path: absolutePath, version };
     },
     /** Workspace-relative .uxml paths, shallow first; `more` when the Host cut the search short. */
     async listUxml(signal) {

@@ -6,7 +6,7 @@
 
     <ui:VisualElement class="topbar">
       <ui:VisualElement class="brand">
-        <ui:VisualElement class="brand__mark"><ui:VisualElement class="brand__core" /></ui:VisualElement>
+        <ui:Image source="brand.svg" class="brand__mark" />
         <ui:Label text="VANGUARD" class="brand__name" />
       </ui:VisualElement>
       <ui:VisualElement name="tabs" class="tabs">

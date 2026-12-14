@@ -72,7 +72,7 @@
 .emblem__caption { position: absolute; top: 368px; width: 100%; -unity-text-align: middle-center; color: rgb(122, 136, 164); font-size: 14px; letter-spacing: 5px; }
 .slots { flex-direction: row; justify-content: center; }
 .slot { width: 104px; height: 128px; margin: 0 7px; padding-top: 14px; align-items: center; border-radius: 10px; border-width: 2px; background-color: rgba(16, 24, 46, 0.95); }
-.slot--selected { background-color: rgba(240, 160, 48, 0.14); border-width: 3px; }
+.slot--selected { background-color: rgba(240, 160, 48, 0.14); border-width: 3px; box-shadow: 0 0 18px 2px rgba(240, 160, 48, 0.45); }
 .slot__label { position: absolute; bottom: 10px; color: rgb(160, 172, 196); font-size: 13px; letter-spacing: 2px; -unity-font-style: bold; }
 .slot__plus { color: rgba(160, 172, 196, 0.5); font-size: 40px; margin-top: 4px; }
 .slot--empty { border-color: rgba(120, 150, 210, 0.22); }
@@ -109,7 +109,7 @@
 .cell__qty { position: absolute; right: 6px; bottom: 2px; color: rgb(230, 234, 244); font-size: 14px; -unity-font-style: bold; }
 
 /* Item card */
-.card { margin-top: 10px; padding: 22px 24px; border-radius: 12px; background-color: rgba(30, 24, 18, 0.9); border-width: 1px; border-color: rgba(240, 160, 48, 0.55); overflow: hidden; }
+.card { margin-top: 10px; padding: 22px 24px; border-radius: 12px; background-color: rgba(30, 24, 18, 0.9); border-width: 1px; border-color: rgba(240, 160, 48, 0.55); overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
 .card__stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: rgb(240, 160, 48); }
 .card__rarity { color: rgb(240, 160, 48); font-size: 14px; letter-spacing: 4px; -unity-font-style: bold; }
 .card__name { color: rgb(252, 230, 190); font-size: 30px; -unity-font-style: bold; margin: 4px 0 4px 0; }
@@ -118,10 +118,10 @@
 .line--up { color: rgb(110, 214, 140); }
 .line--down { color: rgb(226, 104, 104); }
 .card__flavor { color: rgb(178, 160, 130); font-size: 16px; -unity-font-style: italic; white-space: normal; margin: 12px 0 18px 0; }
-.actions { flex-direction: row; }
-.btn { flex-grow: 1; height: 48px; margin: 0 10px 0 0; border-radius: 8px; border-width: 1px; border-color: rgba(120, 150, 210, 0.3); background-color: rgba(255, 255, 255, 0.06); color: rgb(220, 226, 240); font-size: 16px; letter-spacing: 2px; -unity-font-style: bold; }
+.actions { flex-direction: row; gap: 10px; }
+.btn { flex-grow: 1; height: 48px; margin: 0; border-radius: 8px; border-width: 1px; border-color: rgba(120, 150, 210, 0.3); background-color: rgba(255, 255, 255, 0.06); color: rgb(220, 226, 240); font-size: 16px; letter-spacing: 2px; -unity-font-style: bold; }
 .btn--primary { background-color: rgb(232, 181, 74); border-color: rgb(250, 210, 120); color: rgb(28, 20, 6); }
-.btn--ghost { margin-right: 0; background-color: rgba(0, 0, 0, 0); color: rgb(160, 172, 196); }
+.btn--ghost { background-color: rgba(0, 0, 0, 0); color: rgb(160, 172, 196); }
 
 /* Footer */
 .footer { flex-direction: row; align-items: center; height: 64px; padding: 0 48px; background-color: rgba(12, 18, 36, 0.96); border-top-width: 1px; border-color: rgba(120, 150, 210, 0.18); }

@@ -1,12 +1,31 @@
 {
   "name": "dsh-uxml-preview",
-  "version": "0.1.0-step.7",
-  "private": true,
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "type": "module",
   "description": "Preview Unity UXML/USS files with Yoga in the DSH right sidebar.",
+  "author": "ReuHomi",
+  "homepage": "https://github.com/ReuHomi/dsh-uxml-preview#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ReuHomi/dsh-uxml-preview.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ReuHomi/dsh-uxml-preview/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "unity",
+    "ui-toolkit",
+    "uxml",
+    "uss",
+    "preview",
+    "yoga"
+  ],
   "engines": {
-    "dsh": ">=0.2.2-rc.5 <0.2.3-0"
+    "dsh": ">=0.2.2-rc.5 <0.2.3-0 || >=0.3.0-rc.1 <0.4.0-0"
   },
   "exports": {
     ".": "./lib/index.js",
@@ -21,10 +40,12 @@
     "icon.svg",
     "LICENSE",
     "NOTICE",
-    "THIRD-PARTY-NOTICES.md"
+    "THIRD-PARTY-NOTICES.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
+    "prepack": "npm run build",
     "pretest": "npm run build",
     "test": "node --test test/*.test.mjs"
   },
@@ -50,6 +71,6 @@
   "devDependencies": {
     "esbuild": "0.25.12",
     "happy-dom": "21.0.4",
-    "uxml-preview": "0.8.0"
+    "uxml-preview": "0.9.0"
   }
 }
