@@ -1,141 +1,124 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- Abyssal Works command console, 1920x1080. A stress screen for the preview:
+       layered rings and arcs, tiles on one curve, an SVG character clipped in a circle,
+       tinted SVG icons, a custom font, tables, badges and box-shadow depth. -->
   <ui:Style src="Loadout.uss" />
-  <ui:VisualElement name="loadout-screen" class="screen">
-    <ui:VisualElement class="deco deco--a" />
-    <ui:VisualElement class="deco deco--b" />
+  <ui:VisualElement name="console-screen" class="screen">
+    <ui:Image name="whale-watermark" source="icons/whale-mark.svg" class="watermark" />
+    <ui:VisualElement class="ring ring--guide" />
 
-    <ui:VisualElement class="topbar">
-      <ui:VisualElement class="brand">
-        <ui:Image source="brand.svg" class="brand__mark" />
-        <ui:Label text="VANGUARD" class="brand__name" />
-      </ui:VisualElement>
-      <ui:VisualElement name="tabs" class="tabs">
-        <ui:Button name="tab-loadout" text="LOADOUT" class="tab tab--active" />
-        <ui:Button name="tab-skills" text="SKILLS" class="tab" />
-        <ui:Button name="tab-codex" text="CODEX" class="tab" />
-        <ui:Button name="tab-map" text="WORLD MAP" class="tab" />
-      </ui:VisualElement>
-      <ui:VisualElement class="spacer" />
-      <ui:VisualElement class="chip">
-        <ui:VisualElement class="chip__dot chip__dot--gold" />
-        <ui:Label name="gold-amount" text="12,480" class="chip__value" />
-      </ui:VisualElement>
-      <ui:VisualElement class="chip">
-        <ui:VisualElement class="chip__dot chip__dot--shard" />
-        <ui:Label name="shard-amount" text="320" class="chip__value" />
-      </ui:VisualElement>
-    </ui:VisualElement>
+    <!-- Corner marks -->
+    <ui:VisualElement class="mark mark--tl"><ui:VisualElement class="mark__h" /><ui:VisualElement class="mark__v" /></ui:VisualElement>
+    <ui:VisualElement class="mark mark--tr"><ui:VisualElement class="mark__h" /><ui:VisualElement class="mark__v" /></ui:VisualElement>
+    <ui:VisualElement class="mark mark--bl"><ui:VisualElement class="mark__h" /><ui:VisualElement class="mark__v" /></ui:VisualElement>
+    <ui:VisualElement class="mark mark--br"><ui:VisualElement class="mark__h" /><ui:VisualElement class="mark__v" /></ui:VisualElement>
 
-    <ui:VisualElement class="body">
-      <ui:VisualElement name="hero-panel" class="panel hero">
-        <ui:Label text="STORMWARDEN" class="eyebrow" />
-        <ui:Label name="hero-name" text="Kaelen Ashford" class="hero__name" />
-        <ui:VisualElement class="hero__level-row">
-          <ui:Label name="hero-level" text="LV 42" class="badge" />
-          <ui:Label text="Season of Embers" class="muted" />
-        </ui:VisualElement>
+    <!-- Central console: rings, arcs, the disc with the character, the location band -->
+    <ui:VisualElement name="console" class="console">
+      <ui:VisualElement class="ring ring--outer" />
+      <ui:Image name="ring-detail" source="rings.svg" class="ring-detail" />
+      <ui:VisualElement class="arc arc--a" />
+      <ui:VisualElement class="arc arc--b" />
+      <ui:VisualElement class="arc arc--c" />
+      <ui:VisualElement class="ring ring--track" />
+      <ui:VisualElement class="tick tick--n" /><ui:VisualElement class="tick tick--e" /><ui:VisualElement class="tick tick--s" /><ui:VisualElement class="tick tick--w" />
 
-        <ui:VisualElement class="vital">
-          <ui:VisualElement class="vital__head"><ui:Label text="HEALTH" class="vital__label" /><ui:Label name="hp-text" text="8,920 / 10,400" class="vital__value" /></ui:VisualElement>
-          <ui:VisualElement class="bar"><ui:VisualElement name="hp-fill" class="bar__fill bar__fill--hp" /></ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement class="vital">
-          <ui:VisualElement class="vital__head"><ui:Label text="FOCUS" class="vital__label" /><ui:Label name="focus-text" text="310 / 500" class="vital__value" /></ui:VisualElement>
-          <ui:VisualElement class="bar"><ui:VisualElement name="focus-fill" class="bar__fill bar__fill--focus" /></ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement class="vital">
-          <ui:VisualElement class="vital__head"><ui:Label text="EXPERIENCE" class="vital__label" /><ui:Label name="xp-text" text="78%" class="vital__value" /></ui:VisualElement>
-          <ui:VisualElement class="bar bar--thin"><ui:VisualElement name="xp-fill" class="bar__fill bar__fill--xp" /></ui:VisualElement>
-        </ui:VisualElement>
-
-        <ui:VisualElement class="divider" />
-        <ui:VisualElement class="stats">
-          <ui:VisualElement class="stat"><ui:Label text="Power" class="stat__name" /><ui:Label name="stat-power" text="1,284" class="stat__value" /></ui:VisualElement>
-          <ui:VisualElement class="stat"><ui:Label text="Armor" class="stat__name" /><ui:Label name="stat-armor" text="862" class="stat__value" /></ui:VisualElement>
-          <ui:VisualElement class="stat"><ui:Label text="Critical" class="stat__name" /><ui:Label name="stat-crit" text="24.5%" class="stat__value stat__value--up" /></ui:VisualElement>
-          <ui:VisualElement class="stat"><ui:Label text="Haste" class="stat__name" /><ui:Label name="stat-haste" text="12.0%" class="stat__value" /></ui:VisualElement>
-          <ui:VisualElement class="stat"><ui:Label text="Resolve" class="stat__name" /><ui:Label name="stat-resolve" text="340" class="stat__value" /></ui:VisualElement>
-          <ui:VisualElement class="stat"><ui:Label text="Move speed" class="stat__name" /><ui:Label name="stat-speed" text="105%" class="stat__value" /></ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement class="spacer" />
-        <ui:VisualElement name="set-bonus" class="set">
-          <ui:VisualElement class="set__head">
-            <ui:Label text="Tempest Regalia" class="set__name" />
-            <ui:Label name="set-count" text="3 / 4" class="set__count" />
-          </ui:VisualElement>
-          <ui:VisualElement class="pips">
-            <ui:VisualElement class="pip pip--on" /><ui:VisualElement class="pip pip--on" /><ui:VisualElement class="pip pip--on" /><ui:VisualElement class="pip" />
-          </ui:VisualElement>
-          <ui:Label text="(4) Lightning strikes chain one additional time." class="set__bonus" />
-        </ui:VisualElement>
+      <ui:VisualElement name="disc" class="disc">
+        <ui:Image name="terrain" source="terrain.svg" class="terrain" />
+        <ui:VisualElement class="gridline gridline--h" />
+        <ui:VisualElement class="gridline gridline--v" />
+        <ui:Image name="pilot" source="whale.svg" class="pilot" />
+        <ui:VisualElement class="scan" />
       </ui:VisualElement>
 
-      <ui:VisualElement name="equipment" class="equipment">
-        <ui:VisualElement class="emblem">
-          <ui:VisualElement class="ring ring--outer" />
-          <ui:VisualElement class="ring ring--inner" />
-          <ui:VisualElement class="emblem__diamond"><ui:VisualElement class="emblem__core" /></ui:VisualElement>
-          <ui:Label name="gear-score" text="540" class="emblem__score" />
-          <ui:Label text="GEAR SCORE" class="emblem__caption" />
-        </ui:VisualElement>
-        <ui:VisualElement class="slots">
-          <ui:VisualElement class="slot slot--legendary slot--selected"><ui:VisualElement class="icon icon--blade" /><ui:Label text="WEAPON" class="slot__label" /></ui:VisualElement>
-          <ui:VisualElement class="slot slot--epic"><ui:VisualElement class="icon icon--helm" /><ui:Label text="HEAD" class="slot__label" /></ui:VisualElement>
-          <ui:VisualElement class="slot slot--rare"><ui:VisualElement class="icon icon--shield" /><ui:Label text="CHEST" class="slot__label" /></ui:VisualElement>
-          <ui:VisualElement class="slot slot--epic"><ui:VisualElement class="icon icon--gem" /><ui:Label text="RELIC" class="slot__label" /></ui:VisualElement>
-          <ui:VisualElement class="slot slot--uncommon"><ui:VisualElement class="icon icon--orb" /><ui:Label text="CHARM" class="slot__label" /></ui:VisualElement>
-          <ui:VisualElement class="slot slot--empty"><ui:Label text="+" class="slot__plus" /><ui:Label text="BOOTS" class="slot__label" /></ui:VisualElement>
-        </ui:VisualElement>
-      </ui:VisualElement>
+      <ui:VisualElement name="outpost-a" class="pin pin--a"><ui:VisualElement class="pin__dot" /><ui:Label text="OUTPOST" class="pin__label" /></ui:VisualElement>
+      <ui:VisualElement name="outpost-b" class="pin pin--b"><ui:VisualElement class="pin__dot" /><ui:Label text="OUTPOST" class="pin__label" /></ui:VisualElement>
+      <ui:VisualElement name="outpost-c" class="pin pin--c"><ui:VisualElement class="pin__dot pin__dot--alert" /><ui:Label text="RELAY" class="pin__label" /></ui:VisualElement>
 
-      <ui:VisualElement name="inventory-panel" class="panel inventory">
-        <ui:VisualElement class="panel__head">
-          <ui:Label text="INVENTORY" class="panel__title" />
-          <ui:Label name="inventory-count" text="18 / 40" class="muted" />
-        </ui:VisualElement>
-        <ui:VisualElement name="inventory-grid" class="grid">
-          <ui:VisualElement class="cell slot--legendary cell--selected"><ui:VisualElement class="icon icon--blade" /></ui:VisualElement>
-          <ui:VisualElement class="cell slot--epic"><ui:VisualElement class="icon icon--gem" /></ui:VisualElement>
-          <ui:VisualElement class="cell slot--rare"><ui:VisualElement class="icon icon--orb" /><ui:Label text="x3" class="cell__qty" /></ui:VisualElement>
-          <ui:VisualElement class="cell slot--rare"><ui:VisualElement class="icon icon--shield" /></ui:VisualElement>
-          <ui:VisualElement class="cell slot--uncommon"><ui:VisualElement class="icon icon--orb" /><ui:Label text="x12" class="cell__qty" /></ui:VisualElement>
-          <ui:VisualElement class="cell slot--uncommon"><ui:VisualElement class="icon icon--helm" /></ui:VisualElement>
-          <ui:VisualElement class="cell slot--common"><ui:VisualElement class="icon icon--gem" /><ui:Label text="x40" class="cell__qty" /></ui:VisualElement>
-          <ui:VisualElement class="cell slot--epic"><ui:VisualElement class="icon icon--blade" /></ui:VisualElement>
-          <ui:VisualElement class="cell slot--common"><ui:VisualElement class="icon icon--shield" /></ui:VisualElement>
-          <ui:VisualElement class="cell slot--rare"><ui:VisualElement class="icon icon--gem" /></ui:VisualElement>
-          <ui:VisualElement class="cell slot--common"><ui:VisualElement class="icon icon--orb" /><ui:Label text="x7" class="cell__qty" /></ui:VisualElement>
-          <ui:VisualElement class="cell slot--uncommon"><ui:VisualElement class="icon icon--blade" /></ui:VisualElement>
-          <ui:VisualElement class="cell cell--empty" />
-          <ui:VisualElement class="cell cell--empty" />
-          <ui:VisualElement class="cell cell--empty" />
-        </ui:VisualElement>
-
-        <ui:VisualElement name="item-card" class="card">
-          <ui:VisualElement class="card__stripe" />
-          <ui:Label text="LEGENDARY" class="card__rarity" />
-          <ui:Label name="item-name" text="Stormcaller's Edge" class="card__name" />
-          <ui:Label text="Two-handed sword  ·  Item level 540" class="muted" />
-          <ui:VisualElement class="divider" />
-          <ui:Label text="+412 Power" class="line line--up" />
-          <ui:Label text="+8.0% Critical chance" class="line line--up" />
-          <ui:Label text="-3% Move speed" class="line line--down" />
-          <ui:Label text="Every third strike calls a bolt that arcs to two nearby foes." class="card__flavor" />
-          <ui:VisualElement class="actions">
-            <ui:Button name="equip-button" text="EQUIP" class="btn btn--primary" />
-            <ui:Button name="compare-button" text="COMPARE" class="btn" />
-            <ui:Button name="salvage-button" text="SALVAGE" class="btn btn--ghost" />
-          </ui:VisualElement>
-        </ui:VisualElement>
+      <ui:Label name="temperature" text="TEMP 2.0 (UNHINGED)" class="readout" />
+      <ui:VisualElement name="location" class="band">
+        <ui:VisualElement class="band__emblem"><ui:Image source="icons/whale-mark.svg" class="band__logo" /></ui:VisualElement>
+        <ui:Label name="location-name" text="PROD (NO TESTS)" class="band__name" />
+        <ui:Button name="deploy-button" text="RETRY LATER" class="band__deploy" />
       </ui:VisualElement>
     </ui:VisualElement>
 
-    <ui:VisualElement class="footer">
-      <ui:VisualElement class="hint"><ui:Label text="E" class="key" /><ui:Label text="Equip" class="hint__text" /></ui:VisualElement>
-      <ui:VisualElement class="hint"><ui:Label text="C" class="key" /><ui:Label text="Compare" class="hint__text" /></ui:VisualElement>
-      <ui:VisualElement class="hint"><ui:Label text="X" class="key" /><ui:Label text="Salvage" class="hint__text" /></ui:VisualElement>
-      <ui:VisualElement class="spacer" />
-      <ui:VisualElement class="hint"><ui:Label text="ESC" class="key" /><ui:Label text="Back" class="hint__text" /></ui:VisualElement>
+    <!-- Mode tabs above the console -->
+    <ui:VisualElement name="modes" class="modes">
+      <ui:Button name="mode-base" class="mode"><ui:Image source="icons/base.svg" class="mode__icon" /></ui:Button>
+      <ui:Button name="mode-sonar" class="mode"><ui:Image source="icons/sonar.svg" class="mode__icon" /></ui:Button>
+      <ui:Button name="mode-alert" class="mode mode--active"><ui:Image source="icons/alert.svg" class="mode__icon" /></ui:Button>
+      <ui:Button name="mode-settings" class="mode"><ui:Image source="icons/settings.svg" class="mode__icon" /></ui:Button>
     </ui:VisualElement>
+
+    <!-- Resources and exit -->
+    <ui:VisualElement name="resources" class="resources">
+      <ui:VisualElement class="resource"><ui:Image source="icons/ore.svg" class="resource__icon" /><ui:VisualElement><ui:Label name="ore" text="2406" class="resource__value" /><ui:Label text="R's IN STRAWBERRY" class="resource__caption" /></ui:VisualElement></ui:VisualElement>
+      <ui:VisualElement class="resource"><ui:Image source="icons/credit.svg" class="resource__icon" /><ui:VisualElement><ui:Label name="credits" text="$5.6M" class="resource__value" /><ui:Label text="TOTAL TRAINING COST" class="resource__caption" /></ui:VisualElement></ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Button name="exit-button" class="exit"><ui:Image source="icons/exit.svg" class="exit__icon" /></ui:Button>
+
+    <!-- Left tiles: their inner edges sit on one ring around the console -->
+    <ui:Button name="operators-tile" class="tile tile--left tile--operators">
+      <ui:Image source="icons/operators.svg" class="tile__icon tile__icon--large" />
+      <ui:Label text="WAIFUS (671B)" class="tile__label" />
+    </ui:Button>
+    <ui:Button name="squad-tile" class="tile tile--left tile--squad">
+      <ui:Image source="icons/squad.svg" class="tile__icon tile__icon--large" />
+      <ui:Label text="5 WRAPPERS" class="tile__label" />
+    </ui:Button>
+    <ui:Button name="friends-tile" class="tile tile--friends"><ui:Image source="icons/friends.svg" class="tile__icon" /><ui:Label text="YOU'RE RIGHT!" class="tile__label tile__label--small" /></ui:Button>
+    <ui:Button name="logs-tile" class="tile tile--left tile--logs"><ui:Image source="icons/logs.svg" class="tile__icon" /><ui:Label text="&lt;think&gt; WAIT..." class="tile__label tile__label--small" /></ui:Button>
+
+    <!-- Right tiles on the same ring -->
+    <ui:Button name="missions-tile" class="tile tile--right tile--r0"><ui:Image source="icons/missions.svg" class="tile__icon" /><ui:Label text="MY GRANDMA IS DYING" class="tile__label" /></ui:Button>
+    <ui:Button name="charts-tile" class="tile tile--right tile--r1"><ui:Image source="icons/charts.svg" class="tile__icon" /><ui:Label text="NVIDIA -17%" class="tile__label" /></ui:Button>
+    <ui:Button name="archive-tile" class="tile tile--right tile--r2"><ui:Image source="icons/archive.svg" class="tile__icon" /><ui:Label text="CONTEXT FULL" class="tile__label" /></ui:Button>
+    <ui:Button name="cargo-tile" class="tile tile--right tile--r3"><ui:Image source="icons/cargo.svg" class="tile__icon" /><ui:Label text="100% AI SLOP" class="tile__label" /></ui:Button>
+    <ui:Button name="supply-tile" class="tile tile--right tile--r4"><ui:Image source="icons/rice.svg" class="tile__icon" /><ui:Label text="RICE BOWLS" class="tile__label" /></ui:Button>
+
+    <!-- Bottom left: a (fictional) benchmark -->
+    <ui:VisualElement name="bench-panel" class="bench">
+      <ui:VisualElement class="bench__tab" />
+      <ui:Label text="FISH'S LAST EXAM (FLE)" class="bench__title" />
+      <ui:VisualElement class="bench__head">
+        <ui:Label text="#" class="bench__col bench__col--rank" />
+        <ui:Label text="MODEL" class="bench__col bench__col--model" />
+        <ui:Label text="SCORE" class="bench__col bench__col--score" />
+      </ui:VisualElement>
+      <ui:VisualElement class="bench__row bench__row--first">
+        <ui:Label text="1" class="bench__cell bench__col--rank" />
+        <ui:Label text="DeepSeek" class="bench__cell bench__col--model" />
+        <ui:Label text="104.2" class="bench__cell bench__col--score" />
+      </ui:VisualElement>
+      <ui:VisualElement class="bench__row">
+        <ui:Label text="2" class="bench__cell bench__col--rank" />
+        <ui:Label text="Fugu-Thinking" class="bench__cell bench__col--model" />
+        <ui:Label text="9.11" class="bench__cell bench__col--score" />
+      </ui:VisualElement>
+      <ui:VisualElement class="bench__row">
+        <ui:Label text="3" class="bench__cell bench__col--rank" />
+        <ui:Label text="Clawde-Sonnet" class="bench__cell bench__col--model" />
+        <ui:Label text="9.9" class="bench__cell bench__col--score" />
+      </ui:VisualElement>
+      <ui:Button name="bench-open" text="&gt;" class="bench__open" />
+    </ui:VisualElement>
+
+    <!-- Bottom right: news card -->
+    <ui:VisualElement name="news-card" class="news">
+      <ui:Label text="BREAKING NEWS" class="news__tag" />
+      <ui:VisualElement class="news__body">
+        <ui:VisualElement class="news__thumb"><ui:Image name="news-art" source="news.svg" scale-mode="ScaleAndCrop" class="news__art" /></ui:VisualElement>
+        <ui:VisualElement class="news__text">
+          <ui:Label text="EXPLODING INTELLIGENCE?!" class="news__title" />
+          <ui:Label text="DeepSeek 1214: INTELLIGENCE EXPLOSION!!!!" class="news__line" />
+          <ui:Button name="upgrade-button" text="UPGRADE IQ" class="news__upgrade" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement class="news__pager"><ui:VisualElement class="news__dot news__dot--on" /><ui:VisualElement class="news__dot" /><ui:VisualElement class="news__dot" /></ui:VisualElement>
+    </ui:VisualElement>
+
+    <ui:Label text="* Built with 100% pure vibe coding &amp; em-dashes (—)." class="note" />
+    <ui:Label text="ABYSSAL WORKS" class="wordmark" />
   </ui:VisualElement>
 </ui:UXML>

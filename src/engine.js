@@ -94,20 +94,20 @@ export function pendingImports(source, known) {
   return missing;
 }
 
-/** `{ path, form }` image references the render drew as placeholders, once each, as written. */
+/** `{ path, form, role }` image and font references the render could not resolve, once each, as written. */
 export function unresolvedAssets(warnings) {
   const seen = new Map();
   for (const w of warnings) {
     const s = w.kind === 'asset-unresolved' ? w.subject : null;
-    if (s?.kind === 'asset' && typeof s.path === 'string') seen.set(`${s.form}\0${s.path}`, { path: s.path, form: s.form });
+    if (s?.kind === 'asset' && typeof s.path === 'string') seen.set(`${s.form}\0${s.path}`, { path: s.path, form: s.form, role: s.role === 'font' ? 'font' : 'image' });
   }
   return [...seen.values()];
 }
 
 /** Parse and paint one source revision into `paint`. Caller owns `dispose()`. */
-export function renderSource({ source, entryFile, resolveImport, resolveAsset, theme, size }, paint) {
+export function renderSource({ source, entryFile, resolveImport, resolveAsset, resolveFont, theme, size }, paint) {
   const doc = parse(source, undefined, { resolveImport });
-  const result = render(doc, paint, { theme, size, resolveAsset });
+  const result = render(doc, paint, { theme, size, resolveAsset, resolveFont });
   try {
     return {
       nodes: indexNodes(doc, result.elements),

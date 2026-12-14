@@ -11,9 +11,9 @@ Toolkit 所用的布局引擎 Yoga 对文件及其 USS 进行布局。保存文�
 
 > **状态：** 0.2.0，基于 uxml-preview 0.9.0（以 Unity 6.7 为基准）。参见[更新日志](CHANGELOG.md)。
 
-![选中元素的装备界面预览](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/preview-loadout.png)
+![预览绘制的 Loadout 指挥控制台界面](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/preview-loadout.png)
 
-此图展示了预览面板中的 `examples/loadout/Loadout.uxml`（1920×1080 游戏装备界面），其中一个元素处于选中状态。
+此图是预览绘制的 `examples/loadout/Loadout.uxml`：一个使用 SVG 插画、着色图标和自定义字体的 1920×1080 游戏界面。
 
 ## 环境要求
 
@@ -44,6 +44,10 @@ npm pack
 DSH 窗口。
 
 ## 使用方法
+
+![左侧为聊天、右侧为 UXML 预览标签页的 DSH](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/usage-chat.png)
+
+实际使用场景：左侧是聊天，右侧是预览标签页。鼠标悬停的元素会显示边框和名称（`Image#pilot · L30`），底部栏显示元素数和诊断数。
 
 可以通过以下任一方式打开预览：
 
@@ -76,9 +80,11 @@ DSH 窗口。
 - 只读取会话工作区内的 USS 文件。工作区以外的样式表既不会应用，也不会被监视。
 - 每次加载最多读取 8 次 USS，每个文件最大 512 KiB。
 - `<ui:Image source>`、`--unity-image` 和 `background-image: url()` 引用的图片：PNG、JPEG、
-  WebP、GIF 和 SVG，只在会话工作区内读取；每次渲染最多读取 16 次，每个文件最大 2 MiB。SVG 由
+  WebP、GIF 和 SVG，只在会话工作区内读取；每次渲染最多读取 64 次（含字体），每个文件最大 2 MiB。SVG 由
   `uxml-preview/svg` 重建，脚本和外部引用会被拒绝。相对路径的 `url()` 先在 UXML 文件旁查找，
   再在每个链接的 USS 文件旁查找。`resource()` 引用显示为占位图。
+- `-unity-font` 和 `-unity-font-definition` 指向 `.ttf` / `.otf` 文件时，也以同样方式读取并用该字体绘制。
+  Text Core 字体资源（`.asset`）不会读取，文本使用浏览器默认字体。
 
 ## 限制
 

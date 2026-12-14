@@ -205,3 +205,14 @@ test('loadAssets stops reading after MAX_ASSETS', async () => {
   await loadAssets(refs, { entry: { path: '/w/Assets/a.uxml' }, sheets: [], unityRoot: '/w/' }, io);
   assert.equal(reads, MAX_ASSETS);
 });
+
+test('loadAssets reads fonts only for font references, and images only for image references', async () => {
+  const reads = [];
+  const io = { async bytes(path, baseFile) { const full = posix.join(posix.dirname(baseFile), path); reads.push(full); return { data: new Uint8Array(1), path: full, version: 'v1' }; } };
+  const src = { entry: { path: '/w/Assets/UI/a.uxml' }, sheets: [], unityRoot: '/w/' };
+  const { files } = await loadAssets([
+    { path: 'f.ttf', form: 'url', role: 'font' }, { path: 'g.png', form: 'url', role: 'font' }, { path: 'h.ttf', form: 'url', role: 'image' },
+  ], src, io);
+  assert.deepEqual([...files.keys()].map(k => k.split('\0')[1]), ['f.ttf']);
+  assert.deepEqual(reads, ['/w/Assets/UI/f.ttf']);
+});

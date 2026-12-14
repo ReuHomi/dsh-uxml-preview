@@ -56,9 +56,9 @@ test('normalizeWarnings keeps kind and USS file:line, and dedupes exact repeats 
 });
 
 test('unresolvedAssets lists each placeholder image once, as written', () => {
-  const w = (path, form) => ({ kind: 'asset-unresolved', message: 'm', subject: { kind: 'asset', path, form } });
-  assert.deepEqual(unresolvedAssets([w('a.png', 'url'), { kind: 'malformed', message: 'x' }, w('a.png', 'url'), w('a', 'resource')]),
-    [{ path: 'a.png', form: 'url' }, { path: 'a', form: 'resource' }]);
+  const w = (path, form, role) => ({ kind: 'asset-unresolved', message: 'm', subject: { kind: 'asset', path, form, ...role && { role } } });
+  assert.deepEqual(unresolvedAssets([w('a.png', 'url'), { kind: 'malformed', message: 'x' }, w('a.png', 'url'), w('a', 'resource'), w('f.ttf', 'url', 'font')]),
+    [{ path: 'a.png', form: 'url', role: 'image' }, { path: 'a', form: 'resource', role: 'image' }, { path: 'f.ttf', form: 'url', role: 'font' }]);
 });
 
 test('svgAsset drops design-tool rendering hints and still refuses scripts', () => {

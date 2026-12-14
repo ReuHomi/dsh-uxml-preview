@@ -12,9 +12,9 @@ UI Toolkit이 쓰는 레이아웃 엔진인 Yoga로 파일과 USS를 배치합�
 
 > **상태:** 0.2.0. uxml-preview 0.9.0(기준 Unity 6.7) 위에서 동작합니다. [변경 내역](CHANGELOG.md)을 참고하세요.
 
-![요소를 선택한 로드아웃 미리보기](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/preview-loadout.png)
+![미리보기가 그린 Loadout 지휘 콘솔 화면](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/preview-loadout.png)
 
-이 이미지는 미리보기 창에서 요소를 선택한 상태로 `examples/loadout/Loadout.uxml`(1920×1080 게임 로드아웃 화면)을 보여 줍니다.
+이 이미지는 `examples/loadout/Loadout.uxml`을 미리보기가 그린 모습입니다. SVG 그림, 색을 입힌 아이콘, 사용자 폰트가 들어간 1920×1080 게임 화면입니다.
 
 ## 요구 사항
 
@@ -44,6 +44,10 @@ npm pack
 DSH 창을 새로 고치세요.
 
 ## 사용법
+
+![왼쪽은 채팅, 오른쪽은 UXML 미리보기 탭인 DSH 화면](https://raw.githubusercontent.com/ReuHomi/dsh-uxml-preview/main/docs/images/usage-chat.png)
+
+실제 사용 장면입니다. 왼쪽은 채팅, 오른쪽은 미리보기 탭입니다. 마우스를 올린 요소에 테두리와 이름(`Image#pilot · L30`)이 표시되고, 아래 막대에 요소 수와 진단 수가 나옵니다.
 
 다음 중 한 가지 방법으로 미리보기를 엽니다.
 
@@ -77,10 +81,12 @@ DSH 창을 새로 고치세요.
   적용하지도 감시하지도 않습니다.
 - 한 번 불러올 때 USS 읽기는 최대 8번, 파일 하나는 최대 512 KiB입니다.
 - `<ui:Image source>`, `--unity-image`, `background-image: url()`이 가리키는 이미지:
-  PNG, JPEG, WebP, GIF, SVG를 세션 작업 공간 안에서만 읽습니다. 한 번 그릴 때 최대 16번,
+  PNG, JPEG, WebP, GIF, SVG를 세션 작업 공간 안에서만 읽습니다. 한 번 그릴 때 최대 64번(폰트 포함),
   파일 하나는 최대 2 MiB입니다. SVG는 `uxml-preview/svg`가 다시 만들며, 스크립트와 외부
   참조는 거부합니다. 상대 경로 `url()`은 UXML 파일 옆에서 먼저 찾고, 다음으로 연결된 각 USS
   파일 옆에서 찾습니다. `resource()` 참조는 자리 표시 이미지로 그립니다.
+- `-unity-font`, `-unity-font-definition`이 `.ttf`/`.otf` 파일을 가리키면 같은 방식으로 읽어
+  그 폰트로 그립니다. Text Core 폰트 에셋(`.asset`)은 읽지 않고 브라우저 기본 폰트를 씁니다.
 
 ## 한계
 
