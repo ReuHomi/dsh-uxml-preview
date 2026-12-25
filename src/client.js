@@ -163,6 +163,7 @@ export function MountedPreview({ file, io, signal: closeSignal, visible, bindRef
           const found = view.assets.length ? await loadAssets(view.assets, src, io, signal) : { files:new Map(), missing:[] };
           if (cancelled || closeSignal.aborted) return;
           for (const [key, image] of found.files) {
+            signal.throwIfAborted();
             const asset = await toAsset(image, disposers);
             if (asset) assets.set(key, asset);
           }
