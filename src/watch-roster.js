@@ -12,6 +12,7 @@ export function createWatchRoster(watch, onChange) {
     replace(files) {
       if (closed) return;
       const next = new Set(files);
+      const failures = [];
       for (const key of entries.keys()) if (!next.has(key)) stop(key);
       for (const key of next) {
         if (entries.has(key)) continue;
@@ -23,9 +24,11 @@ export function createWatchRoster(watch, onChange) {
           });
         } catch (error) {
           stop(key);
-          throw error;
+          failures.push(error);
         }
       }
+      // Report after registration so one bad path cannot disable later watches.
+      if (failures.length) throw new AggregateError(failures, 'Failed to register file watches');
     },
     dispose() {
       closed = true;
